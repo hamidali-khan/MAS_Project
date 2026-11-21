@@ -1,0 +1,8 @@
+[T1c] Bayes closure, alpha=1 (one beta=0; not a weighted potential game): NE spread over 4 starts, 150 games = 0.0e+00 (unique)
+[T1d] team reward, equal costs: every split with tau1+tau2=1/sqrt(kappa) is a NE: True
+[T4-alpha] alpha=(1,0), kappa=(1,1.2), w=.5: MSE(rho=0,.5,1) = [1.0, 0.832, 0.798] (decreasing: result needs alpha=1)
+[T5-PoA] PoA = (c+sqrt(k)(1/2+2lam))/(c+2sqrt(lam k)) for lam<1/4 and (c+sqrt(k)(1+lam))/(c+2sqrt(lam k)) for lam>1: max err 9.8e-10
+[T5-band] unequal costs remove the first-best band (see referee: min PoA 1.024 at kappa=(1.1,1))
+[P10] gating threshold r* for c=0,.2,.4,.6: [np.float64(0.97), np.float64(0.963), np.float64(0.95), np.float64(0.926)] (falls with overlap)
+[T8] any anchoring profile: min over 20,000 random chains of v_N - sqrt(k)(N+1)/(2N) = 2.7e-07 (>= 0)
+[P9] general costs (2000 interior games): loss vs blind = a*kappa1 and shown-minus-V1 = kappa1(1-a)-kappa2, max err 1.3e-08

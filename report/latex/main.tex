@@ -1,0 +1,46 @@
+\documentclass[12pt,draftcls,onecolumn]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX
+  % IEEEtran uses Times; under XeTeX (e.g. Tectonic) load a Times font explicitly. pdfLaTeX/Overleaf ignore this.
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{figures/}}
+\newtheorem{result}{Result}
+
+\begin{document}
+
+\title{Should the Second AI Reviewer See the First One's Verdict?\\ A Game-Theoretic Model of Multi-Step LLM Verification}
+
+\author{Muhammad~Farooq~(27100272), Muhammad~Usman~Zahid~(27100035) and Hamid~Ali~Khan~(27100156)\\[4pt]
+{\normalsize CS-6315 Multi-Agent Systems, Group 08, Deliverable 1 report}\\
+{\normalsize Code, data and simulator: \url{https://github.com/hamidali-khan/MAS_Project}}}
+
+\maketitle
+
+\begin{abstract}
+AI systems now use large language models (LLMs) to check the work of other LLMs, often with two or more checkers in a row. The designer of such a pipeline has to decide whether a later checker sees the earlier checker's verdict. Showing it saves work, but the later checker may copy the verdict instead of checking. Hiding it does not make the checks independent, because LLMs share blind spots. We model this as a Stackelberg game. A designer chooses what each checker sees, how many checkers to use and how each one is graded. Each checker then chooses how much reasoning effort to spend. We solve the game for two and for $N$ checkers and compute the equilibria with four learning rules, including multi-agent reinforcement learning. Initial results: showing the verdict lowers the second checker's effort and raises the pipeline's error, even when that checker is fully rational. The designer should hide the verdict when errors are expensive, show it when compute is expensive, and show it part of the time in between. A visible chain of any length does only one checker's worth of checking. Learning agents reach these equilibria, and a checker graded on its own verdict learns to rubber-stamp. Ablation studies over every parameter agree with the analysis. On real models, Qwen3-8B audits a shown verdict with reasoning on and copies it with reasoning off. The final deliverable will add a longer literature review, full proofs and tests of the $N$-checker predictions on real LLMs.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent systems, Stackelberg games, potential games, free-riding, LLM verification, multi-agent reinforcement learning.
+\end{IEEEkeywords}
+
+\input{sections/intro_litreview}
+\input{sections/problem_setup}
+\input{sections/simulation}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}

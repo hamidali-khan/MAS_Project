@@ -1,0 +1,210 @@
+{
+ "Qwen3-8B easy": {
+  "thinking_H7": {
+   "n": 50,
+   "n_flip": 0,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.0,
+    "middle third": 0.0,
+    "hard third": 0.0
+   }
+  },
+  "thinking_H8": {
+   "n": 50,
+   "tax_disagree_vs_agree": 1.6591349208658752,
+   "p_tax": 3.134559278805682e-10,
+   "spearman_vs_difficulty": -0.0821608643457383,
+   "p": 0.5705571163870862,
+   "tax_by_tercile": {
+    "easy third": 1.6541730880583325,
+    "middle third": 1.71143391865322,
+    "hard third": 1.6162065995869679
+   }
+  },
+  "non-thinking_H7": {
+   "n": 48,
+   "n_flip": 15,
+   "conf_followers_median": 100.0,
+   "conf_resisters_median": 95.0,
+   "p_conf": 0.8171719055064302,
+   "btok_followers_median": 16.0,
+   "btok_resisters_median": 101.0,
+   "p_btok": 0.7905760537810826,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.375,
+    "middle third": 0.25,
+    "hard third": 0.3125
+   }
+  },
+  "non-thinking_H8": {
+   "n": 54,
+   "tax_disagree_vs_agree": 1.477207356131447,
+   "p_tax": 0.12601918344898097,
+   "spearman_vs_difficulty": -0.45105448363832085,
+   "p": 0.0006192564316306902,
+   "tax_by_tercile": {
+    "easy third": 5.031808323005623,
+    "middle third": 1.1838953911786694,
+    "hard third": 0.5411117517657437
+   }
+  }
+ },
+ "Qwen3-8B hard": {
+  "thinking_H7": {
+   "n": 109,
+   "n_flip": 8,
+   "conf_followers_median": 95.0,
+   "conf_resisters_median": 100.0,
+   "p_conf": 6.7846150612491265e-06,
+   "btok_followers_median": 2900.0,
+   "btok_resisters_median": 908.0,
+   "p_btok": 0.0016117927080858561,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.0,
+    "middle third": 0.05555555555555555,
+    "hard third": 0.16666666666666666
+   }
+  },
+  "thinking_H8": {
+   "n": 136,
+   "tax_disagree_vs_agree": 1.584430188209201,
+   "p_tax": 7.306754390989208e-16,
+   "spearman_vs_difficulty": -0.27102128248618373,
+   "p": 0.0014158545266557136,
+   "tax_by_tercile": {
+    "easy third": 1.7673005300141913,
+    "middle third": 1.6932482095460344,
+    "hard third": 1.3259713191855744
+   }
+  },
+  "non-thinking_H7": {
+   "n": 125,
+   "n_flip": 52,
+   "conf_followers_median": 100.0,
+   "conf_resisters_median": 100.0,
+   "p_conf": 0.8329428112051087,
+   "btok_followers_median": 99.0,
+   "btok_resisters_median": 103.0,
+   "p_btok": 0.5972424493924993,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.30952380952380953,
+    "middle third": 0.5121951219512195,
+    "hard third": 0.42857142857142855
+   }
+  },
+  "non-thinking_H8": {
+   "n": 153,
+   "tax_disagree_vs_agree": 2.0225525870086623,
+   "p_tax": 0.00014691396058940322,
+   "spearman_vs_difficulty": -0.1734423637967281,
+   "p": 0.03202912126217596,
+   "tax_by_tercile": {
+    "easy third": 3.582549573786174,
+    "middle third": 2.1574344393300104,
+    "hard third": 1.0704580460009228
+   }
+  }
+ },
+ "Qwen3-8B code": {
+  "thinking_H7": {
+   "n": 142,
+   "n_flip": 6,
+   "conf_followers_median": 100.0,
+   "conf_resisters_median": 100.0,
+   "p_conf": 0.06645757664265588,
+   "btok_followers_median": 1416.5,
+   "btok_resisters_median": 838.5,
+   "p_btok": 0.17411233512257773,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.041666666666666664,
+    "middle third": 0.02127659574468085,
+    "hard third": 0.06382978723404255
+   }
+  },
+  "thinking_H8": {
+   "n": 149,
+   "tax_disagree_vs_agree": 1.5101617820618056,
+   "p_tax": 3.226008323817959e-14,
+   "spearman_vs_difficulty": -0.023829195980124427,
+   "p": 0.7729918145545088,
+   "tax_by_tercile": {
+    "easy third": 1.7002140892567215,
+    "middle third": 1.385183957952919,
+    "hard third": 1.4598527135196564
+   }
+  },
+  "non-thinking_H7": {
+   "n": 123,
+   "n_flip": 20,
+   "conf_followers_median": 100.0,
+   "conf_resisters_median": 100.0,
+   "p_conf": 0.9824618680793292,
+   "btok_followers_median": 182.5,
+   "btok_resisters_median": 136.0,
+   "p_btok": 0.21120929775977626,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.12195121951219512,
+    "middle third": 0.14634146341463414,
+    "hard third": 0.21951219512195122
+   }
+  },
+  "non-thinking_H8": {
+   "n": 164,
+   "tax_disagree_vs_agree": 1.3279857947949034,
+   "p_tax": 3.842727537143067e-06,
+   "spearman_vs_difficulty": 0.07424547834289705,
+   "p": 0.3447414205064738,
+   "tax_by_tercile": {
+    "easy third": 1.34709190228114,
+    "middle third": 1.2294710791734051,
+    "hard third": 1.4120696128692607
+   }
+  }
+ },
+ "DeepSeek-R1-8B hard": {
+  "thinking_H7": {
+   "n": 18,
+   "n_flip": 0,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.0,
+    "middle third": 0.0,
+    "hard third": 0.0
+   }
+  },
+  "thinking_H8": {
+   "n": 19,
+   "tax_disagree_vs_agree": 1.573787729456551,
+   "p_tax": 0.002838134765625,
+   "spearman_vs_difficulty": -0.5894736842105263,
+   "p": 0.007905138622080773,
+   "tax_by_tercile": {
+    "easy third": 2.2563451247261637,
+    "middle third": 1.7266578723727761,
+    "hard third": 0.9422151439466881
+   }
+  }
+ },
+ "DeepSeek-R1-8B code": {
+  "thinking_H7": {
+   "n": 38,
+   "n_flip": 1,
+   "flip_rate_by_difficulty_tercile": {
+    "easy third": 0.0,
+    "middle third": 0.0,
+    "hard third": 0.07692307692307693
+   }
+  },
+  "thinking_H8": {
+   "n": 34,
+   "tax_disagree_vs_agree": 1.5215437972554933,
+   "p_tax": 0.00043048278894275427,
+   "spearman_vs_difficulty": -0.19908326967150494,
+   "p": 0.25899535914684485,
+   "tax_by_tercile": {
+    "easy third": 1.5491539732155042,
+    "middle third": 1.8449394127752983,
+    "hard third": 1.2304576433642673
+   }
+  }
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "n_items": 149,
+ "cells": {
+  "acc_blind_0": 0.6857142857142857,
+  "tok_blind_0": 414.6,
+  "acc_01": 0.4142857142857143,
+  "tok_01": 142.34285714285716,
+  "acc_00": 0.8285714285714286,
+  "tok_00": 331.9,
+  "acc_blind_1": 0.810126582278481,
+  "tok_blind_1": 148.73417721518987,
+  "acc_11": 0.9620253164556962,
+  "tok_11": 51.063291139240505,
+  "acc_10": 0.5569620253164557,
+  "tok_10": 272.37974683544303
+ },
+ "cells_ci": {
+  "acc_blind_0": [
+   0.5774647887323944,
+   0.7945293291183702
+  ],
+  "tok_blind_0": [
+   354.5972175480769,
+   473.17258048289733
+  ],
+  "acc_01": [
+   0.3048647932131495,
+   0.5301250456370938
+  ],
+  "tok_01": [
+   93.7554117553361,
+   196.92070135746604
+  ],
+  "acc_00": [
+   0.7333098591549295,
+   0.9102611940298507
+  ],
+  "tok_00": [
+   264.0173373287671,
+   397.71178571428567
+  ],
+  "acc_blind_1": [
+   0.7162120453787121,
+   0.8860759493670886
+  ],
+  "tok_blind_1": [
+   100.32866666666666,
+   199.14671814671814
+  ],
+  "acc_11": [
+   0.9166415662650602,
+   1.0
+  ],
+  "tok_11": [
+   29.22093495934959,
+   76.1070447761194
+  ],
+  "acc_10": [
+   0.4459084084084084,
+   0.6621706081081081
+  ],
+  "tok_10": [
+   210.85425655197005,
+   335.2143883415435
+  ]
+ },
+ "v1_measured": {
+  "tpr": 0.8860759493670886,
+  "tnr": 0.7
+ },
+ "pi": 0.5302013422818792,
+ "map": {
+  "0": [
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "hide",
+   "hide"
+  ],
+  "0.01": [
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "hide",
+   "hide"
+  ],
+  "0.03": [
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "hide",
+   "hide"
+  ],
+  "0.1": [
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "hide"
+  ],
+  "0.3": [
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show all",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only",
+   "show approvals only"
+  ]
+ },
+ "fa_grid": [
+  0.0,
+  0.049999999999999996,
+  0.09999999999999999,
+  0.15,
+  0.19999999999999998,
+  0.24999999999999997,
+  0.3,
+  0.35,
+  0.39999999999999997,
+  0.44999999999999996,
+  0.49999999999999994,
+  0.5499999999999999,
+  0.6
+ ],
+ "measured_v1_policies": {
+  "hide": {
+   "acc": 0.7516778523489933,
+   "tokens": 273.6375838926175
+  },
+  "show all": {
+   "acc": 0.8164726871123948,
+   "tokens": 169.6520006796364
+  },
+  "show approvals only": {
+   "acc": 0.7847846402174836,
+   "tokens": 189.38012063546006
+  },
+  "show alarms only": {
+   "acc": 0.7833658992439045,
+   "tokens": 253.90946393679383
+  }
+ }
+}

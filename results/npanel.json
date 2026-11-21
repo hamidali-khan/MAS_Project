@@ -1,0 +1,471 @@
+{
+ "certificates": {
+  "P1_potential_identity_max_err": 2.7006175074006933e-14,
+  "P1_NE_minus_argmin_Phi_max": 7.971569034870285e-07,
+  "P1_NE_from_random_starts_max_gap": 4.030109579389318e-14,
+  "P1_BR_sweeps_median_max": [
+   7,
+   22
+  ],
+  "P1_dominant_alpha1_max_err": 3.552713678800501e-15,
+  "P2_slope_range": [
+   -0.99,
+   -3.381445661855057e-05
+  ],
+  "P2_slope_formula_vs_numeric_max_err": 3.9937495368083664e-11,
+  "P2_team_reward_slope": -1.0,
+  "P3_closed_form_max_err": 3.730349362740526e-14,
+  "P4_team_reward_only_cheapest_max_err": 0.0,
+  "P5_alpha_star_max_err": 2.6867397195928788e-14,
+  "C1_chain_backward_induction_vs_closed_form_max_err": 0.00011529643768870557,
+  "C1_chain_total_minus_one_verifier_max_err": 8.33083333340312e-06,
+  "C1_matches_theorem8iii_max_err": 1.9558043290901495e-05
+ },
+ "efficiency": [
+  {
+   "N": 1,
+   "grading": "team reward",
+   "alpha": 0.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 1,
+   "grading": "mixed (0.25)",
+   "alpha": 0.25,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 1,
+   "grading": "own verdict",
+   "alpha": 1.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 2,
+   "grading": "team reward",
+   "alpha": 0.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 2,
+   "grading": "mixed (0.25)",
+   "alpha": 0.25,
+   "total_effort": 1.3228756555322954,
+   "panel_error": 1.0559289460184544,
+   "compute_vs_FB": 1.3228756555322954,
+   "PoA": 1.0342628702394565
+  },
+  {
+   "N": 2,
+   "grading": "own verdict",
+   "alpha": 1.0,
+   "total_effort": 2.0,
+   "panel_error": 0.8,
+   "compute_vs_FB": 2.0,
+   "PoA": 1.2173913043478262
+  },
+  {
+   "N": 3,
+   "grading": "team reward",
+   "alpha": 0.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 3,
+   "grading": "mixed (0.25)",
+   "alpha": 0.25,
+   "total_effort": 1.7320508075688772,
+   "panel_error": 0.8773502691896258,
+   "compute_vs_FB": 1.7320508075688772,
+   "PoA": 1.1345222072863057
+  },
+  {
+   "N": 3,
+   "grading": "own verdict",
+   "alpha": 1.0,
+   "total_effort": 3.0,
+   "panel_error": 0.6333333333333333,
+   "compute_vs_FB": 3.0,
+   "PoA": 1.5797101449275364
+  },
+  {
+   "N": 5,
+   "grading": "team reward",
+   "alpha": 0.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 5,
+   "grading": "mixed (0.25)",
+   "alpha": 0.25,
+   "total_effort": 2.6457513110645907,
+   "panel_error": 0.6779644730092271,
+   "compute_vs_FB": 2.6457513110645907,
+   "PoA": 1.4450938191625295
+  },
+  {
+   "N": 5,
+   "grading": "own verdict",
+   "alpha": 1.0,
+   "total_effort": 5.0,
+   "panel_error": 0.5,
+   "compute_vs_FB": 5.0,
+   "PoA": 2.3913043478260874
+  },
+  {
+   "N": 8,
+   "grading": "team reward",
+   "alpha": 0.0,
+   "total_effort": 1.0,
+   "panel_error": 1.3,
+   "compute_vs_FB": 1.0,
+   "PoA": 1.0
+  },
+  {
+   "N": 8,
+   "grading": "mixed (0.25)",
+   "alpha": 0.25,
+   "total_effort": 4.092676385936225,
+   "panel_error": 0.5443388887126104,
+   "compute_vs_FB": 4.092676385936225,
+   "PoA": 2.016093597673407
+  },
+  {
+   "N": 8,
+   "grading": "own verdict",
+   "alpha": 1.0,
+   "total_effort": 8.0,
+   "panel_error": 0.425,
+   "compute_vs_FB": 8.0,
+   "PoA": 3.66304347826087
+  }
+ ],
+ "rl": [
+  {
+   "case": "equal costs",
+   "N": 2,
+   "alpha": 0.0,
+   "theory_total": 1.0,
+   "learned_total_mean": 0.997791529362854,
+   "learned_total_sd": 0.006081892658979372,
+   "learned_efforts_seed0": [
+    0.4179166753011633,
+    0.5816632716296221
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 2,
+   "alpha": 0.25,
+   "theory_total": 1.3228756555322954,
+   "learned_total_mean": 1.3234050449380983,
+   "learned_total_sd": 0.009395187786776765,
+   "learned_efforts_seed0": [
+    0.6704640667227918,
+    0.6625827329473509
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 2,
+   "alpha": 1.0,
+   "theory_total": 2.0,
+   "learned_total_mean": 2.002536121848803,
+   "learned_total_sd": 0.015170971183103512,
+   "learned_efforts_seed0": [
+    1.0125273311155434,
+    1.0111265511714527
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 3,
+   "alpha": 0.0,
+   "theory_total": 1.0,
+   "learned_total_mean": 1.0088029947512422,
+   "learned_total_sd": 0.025126553785533152,
+   "learned_efforts_seed0": [
+    0.45027410804776513,
+    0.375977427669615,
+    0.19411689923700864
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 3,
+   "alpha": 0.25,
+   "theory_total": 1.7320508075688772,
+   "learned_total_mean": 1.740222788941173,
+   "learned_total_sd": 0.01316650089237,
+   "learned_efforts_seed0": [
+    0.5893832728912691,
+    0.5721292806689491,
+    0.5830829829859753
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 3,
+   "alpha": 1.0,
+   "theory_total": 3.0,
+   "learned_total_mean": 3.006228221673351,
+   "learned_total_sd": 0.016483489287197832,
+   "learned_efforts_seed0": [
+    1.0119122456654173,
+    1.006748222073309,
+    0.9937258556747606
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 5,
+   "alpha": 0.0,
+   "theory_total": 1.0,
+   "learned_total_mean": 1.0013507027312474,
+   "learned_total_sd": 0.011215105394428201,
+   "learned_efforts_seed0": [
+    0.27651466542308983,
+    0.15417908537556005,
+    0.1330934489557735,
+    0.2664610570965631,
+    0.18251993198748837
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 5,
+   "alpha": 0.25,
+   "theory_total": 2.6457513110645907,
+   "learned_total_mean": 2.6497440603584357,
+   "learned_total_sd": 0.014320979737748006,
+   "learned_efforts_seed0": [
+    0.5264851522250951,
+    0.5326362084387782,
+    0.5244758888690404,
+    0.5296834453932607,
+    0.5356862870276657
+   ]
+  },
+  {
+   "case": "equal costs",
+   "N": 5,
+   "alpha": 1.0,
+   "theory_total": 5.0,
+   "learned_total_mean": 5.004875678580175,
+   "learned_total_sd": 0.024198881433881797,
+   "learned_efforts_seed0": [
+    1.002454496653162,
+    1.005992356116107,
+    0.9900639152518179,
+    1.0015461108326418,
+    0.9944675827799861
+   ]
+  },
+  {
+   "case": "unequal costs, team reward",
+   "N": 3,
+   "alpha": [
+    0,
+    0,
+    0
+   ],
+   "kappa": [
+    1.0,
+    1.5,
+    2.0
+   ],
+   "theory_efforts": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "learned_efforts_mean": [
+    0.9943037628517886,
+    0.007930081485690745,
+    0.001346110958269915
+   ],
+   "learned_efforts_sd": [
+    0.017431878471929566,
+    0.006998474567881346,
+    0.00023503498072971783
+   ]
+  },
+  {
+   "case": "unequal costs and grading",
+   "N": 3,
+   "alpha": [
+    0.2,
+    0.5,
+    0.8
+   ],
+   "kappa": [
+    1.0,
+    1.5,
+    2.0
+   ],
+   "theory_efforts": [
+    0.5180942834086418,
+    0.6106911110765738,
+    0.6427788506356032
+   ],
+   "learned_efforts_mean": [
+    0.5203987495624117,
+    0.6120305512929305,
+    0.6437752477342871
+   ],
+   "learned_efforts_sd": [
+    0.011835660160723932,
+    0.0051664679804733086,
+    0.009842471616415603
+   ]
+  },
+  {
+   "case": "designed grading",
+   "N": 5,
+   "lam": 0.5,
+   "alpha": 0.041666666666666664,
+   "theory_total": 1.414213562373095,
+   "learned_total_mean": 1.4202942453440368,
+   "learned_total_sd": 0.011114474839800385
+  },
+  {
+   "case": "visible chain",
+   "N": 3,
+   "alpha": 0.0,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "learned_total_mean": 1.001120933780768,
+   "learned_total_sd": 0.005298113383818571,
+   "learned_efforts_mean": [
+    0.006222838789209415,
+    0.0002413958454280289,
+    0.9946566991461309
+   ]
+  },
+  {
+   "case": "visible chain",
+   "N": 3,
+   "alpha": 0.25,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "learned_total_mean": 1.0029903611403512,
+   "learned_total_sd": 0.004082419548462282,
+   "learned_efforts_mean": [
+    0.5017729677304437,
+    0.0,
+    0.5012173934099076
+   ]
+  },
+  {
+   "case": "visible chain",
+   "N": 3,
+   "alpha": 1.0,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "learned_total_mean": 0.998242577077354,
+   "learned_total_sd": 0.008789807811424357,
+   "learned_efforts_mean": [
+    0.998242577077354,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "case": "visible chain",
+   "N": 5,
+   "alpha": 0.0,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "learned_total_mean": 1.0032649679158314,
+   "learned_total_sd": 0.01136841114249045,
+   "learned_efforts_mean": [
+    0.002658260593848694,
+    0.00480337274382066,
+    0.00296640502672984,
+    0.0020994493886185564,
+    0.9907374801628135
+   ]
+  },
+  {
+   "case": "visible chain",
+   "N": 5,
+   "alpha": 0.25,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.5
+   ],
+   "learned_total_mean": 1.0060778901216747,
+   "learned_total_sd": 0.006798658769412868,
+   "learned_efforts_mean": [
+    0.4980793945114099,
+    0.0,
+    0.0,
+    0.0,
+    0.5079984956102643
+   ]
+  },
+  {
+   "case": "visible chain",
+   "N": 5,
+   "alpha": 1.0,
+   "theory_total": 1.0,
+   "theory_efforts": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "learned_total_mean": 0.995527346456376,
+   "learned_total_sd": 0.01191605413667611,
+   "learned_efforts_mean": [
+    0.995527346456376,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "seeds": 5
+}

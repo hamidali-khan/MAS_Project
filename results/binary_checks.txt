@@ -1,0 +1,7 @@
+closed-form efforts: max err 1.08e-07; accuracy loss = a*k: max err 7.13e-09
+c=0: rubber-stamp threshold a* = 1-2k/(1-c) = 0.800; efforts (a=0.3): [np.float64(1.609), np.float64(1.253), np.float64(1.609)]
+c=0.2: rubber-stamp threshold a* = 1-2k/(1-c) = 0.750; efforts (a=0.3): [np.float64(1.386), np.float64(1.03), np.float64(1.386)]
+c=0.4: rubber-stamp threshold a* = 1-2k/(1-c) = 0.667; efforts (a=0.3): [np.float64(1.099), np.float64(0.742), np.float64(1.099)]
+a=0.1: disclose iff lam >= 0.949
+a=0.3: disclose iff lam >= 0.841
+a=0.5: disclose iff lam >= 0.721

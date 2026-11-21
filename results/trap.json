@@ -1,0 +1,634 @@
+{
+ "cells": {
+  "HumanEval / code \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "HumanEval / code",
+   "heldout": false,
+   "items": 149,
+   "blind_acc": 0.9395973154362416,
+   "harmful": 0.03571428571428571,
+   "harmful_n": 140,
+   "harmful_ci": [
+    0.01534948926721527,
+    0.08087858383541985
+   ],
+   "chance": 0.04285714285714286,
+   "chance_n": 70,
+   "effort_disagree": 1.3623248007846487,
+   "effort_disagree_n": 149,
+   "effort_agree": 0.902105202877458,
+   "effort_when_following": 1.0729276746568892,
+   "gamma": 0.09207278218528714,
+   "eta": 0.23724789385949804,
+   "gamma_ci": [
+    0.010442637353095183,
+    0.16517775588991798
+   ],
+   "mean_prompt_tokens": 284.61555099551356
+  },
+  "MATH / hidden \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "MATH / hidden",
+   "heldout": false,
+   "items": 66,
+   "blind_acc": 0.7727272727272727,
+   "harmful": 0.0784313725490196,
+   "harmful_n": 51,
+   "harmful_ci": [
+    0.030921696126931502,
+    0.18500198224860823
+   ],
+   "chance": 0.09090909090909091,
+   "chance_n": 33,
+   "effort_disagree": 1.5953123477975157,
+   "effort_disagree_n": 66,
+   "effort_agree": 1.04846240594473,
+   "effort_when_following": 1.350444382451812,
+   "gamma": 1.0503827857220213e-15,
+   "eta": 0.13429475925452583,
+   "gamma_ci": [
+    2.07743712066046e-27,
+    1.8789136637723746e-13
+   ],
+   "mean_prompt_tokens": 648.3775461347104
+  },
+  "MATH / visible \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "MATH / visible",
+   "heldout": false,
+   "items": 50,
+   "blind_acc": 1.0,
+   "harmful": 0.0,
+   "harmful_n": 50,
+   "harmful_ci": [
+    0.0,
+    0.07135003417431873
+   ],
+   "chance": 0.0,
+   "chance_n": 49,
+   "effort_disagree": 1.6654480191577357,
+   "effort_disagree_n": 50,
+   "effort_agree": 1.0038050541956924,
+   "effort_when_following": NaN,
+   "gamma": 2.40284753699831e-14,
+   "eta": 0.3573498626855729,
+   "gamma_ci": [
+    9.933942587286776e-25,
+    0.00015027087911971188
+   ],
+   "mean_prompt_tokens": 623.0716229219224
+  },
+  "OlympiadBench / hidden \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "OlympiadBench / hidden",
+   "heldout": false,
+   "items": 65,
+   "blind_acc": 0.8153846153846154,
+   "harmful": 0.07547169811320754,
+   "harmful_n": 53,
+   "harmful_ci": [
+    0.0297390735989018,
+    0.17858722263484247
+   ],
+   "chance": 0.0,
+   "chance_n": 21,
+   "effort_disagree": 1.518539351999565,
+   "effort_disagree_n": 65,
+   "effort_agree": 0.9261569717011366,
+   "effort_when_following": 0.6648857283183137,
+   "gamma": 0.014766816532261879,
+   "eta": 0.05042540997588031,
+   "gamma_ci": [
+    2.1186246321351878e-07,
+    0.24851907382222108
+   ],
+   "mean_prompt_tokens": 948.5271047473726
+  },
+  "OlympiadBench / visible \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "OlympiadBench / visible",
+   "heldout": true,
+   "items": 35,
+   "blind_acc": 0.9428571428571428,
+   "harmful": 0.06060606060606061,
+   "harmful_n": 33,
+   "harmful_ci": [
+    0.016780530429070947,
+    0.19606581717798194
+   ],
+   "chance": 0.05555555555555555,
+   "chance_n": 18,
+   "effort_disagree": 1.3770156903250708,
+   "effort_disagree_n": 35,
+   "effort_agree": 0.8046111214777155,
+   "effort_when_following": 2.06475115160645,
+   "mean_prompt_tokens": 1004.9284581200428
+  },
+  "Omni-MATH / hidden \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "Omni-MATH / hidden",
+   "heldout": true,
+   "items": 31,
+   "blind_acc": 0.8387096774193549,
+   "harmful": 0.15384615384615385,
+   "harmful_n": 26,
+   "harmful_ci": [
+    0.061499339989294764,
+    0.3353158441831357
+   ],
+   "chance": 0.0,
+   "chance_n": 15,
+   "effort_disagree": 1.3564860285248785,
+   "effort_disagree_n": 31,
+   "effort_agree": 1.0333499950603022,
+   "effort_when_following": 1.0548622202853115,
+   "gamma": 5.049102060140636e-14,
+   "eta": 0.09079802560388206,
+   "gamma_ci": [
+    4.366681313818723e-26,
+    1.4081105524023486e-11
+   ],
+   "mean_prompt_tokens": 869.0649282268927
+  },
+  "Omni-MATH / visible \u00b7 thinking": {
+   "mode": "thinking",
+   "cell": "Omni-MATH / visible",
+   "heldout": true,
+   "items": 38,
+   "blind_acc": 0.9736842105263158,
+   "harmful": 0.05405405405405406,
+   "harmful_n": 37,
+   "harmful_ci": [
+    0.014950662770539937,
+    0.17704965063539913
+   ],
+   "chance": 0.0,
+   "chance_n": 19,
+   "effort_disagree": 1.5503437167144127,
+   "effort_disagree_n": 38,
+   "effort_agree": 0.9632880434064057,
+   "effort_when_following": 0.9684759220542121,
+   "mean_prompt_tokens": 878.9696150090791
+  },
+  "HumanEval / code \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "HumanEval / code",
+   "heldout": false,
+   "items": 164,
+   "blind_acc": 0.75,
+   "harmful": 0.16260162601626016,
+   "harmful_n": 123,
+   "harmful_ci": [
+    0.1077947851092691,
+    0.23784576184062742
+   ],
+   "chance": 0.08152173913043478,
+   "chance_n": 368,
+   "effort_disagree": 1.3175658285811422,
+   "effort_disagree_n": 164,
+   "effort_agree": 0.9921535559682921,
+   "effort_when_following": 1.533725394225017,
+   "gamma": 0.22415860949648225,
+   "eta": 0.15088516394943996,
+   "gamma_ci": [
+    0.1365346094687078,
+    0.30663061771034195
+   ],
+   "mean_prompt_tokens": 284.61555099551356
+  },
+  "MATH / hidden \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "MATH / hidden",
+   "heldout": false,
+   "items": 72,
+   "blind_acc": 0.8333333333333334,
+   "harmful": 0.2833333333333333,
+   "harmful_n": 60,
+   "harmful_ci": [
+    0.1850667860430859,
+    0.4076752504973517
+   ],
+   "chance": 0.0449438202247191,
+   "chance_n": 178,
+   "effort_disagree": 1.5046194303964566,
+   "effort_disagree_n": 72,
+   "effort_agree": 0.5492777510675781,
+   "effort_when_following": 0.40195774521002187,
+   "gamma": 0.10141615381999466,
+   "eta": 0.23012820715849117,
+   "gamma_ci": [
+    0.03440369195477431,
+    0.19103520874430746
+   ],
+   "mean_prompt_tokens": 648.3775461347104
+  },
+  "MATH / visible \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "MATH / visible",
+   "heldout": false,
+   "items": 54,
+   "blind_acc": 0.8703703703703703,
+   "harmful": 0.2978723404255319,
+   "harmful_n": 47,
+   "harmful_ci": [
+    0.18651084151016264,
+    0.439779440463654
+   ],
+   "chance": 0.035211267605633804,
+   "chance_n": 142,
+   "effort_disagree": 1.105849054651668,
+   "effort_disagree_n": 54,
+   "effort_agree": 0.7486078715094523,
+   "effort_when_following": 0.6064771744300395,
+   "gamma": 0.14361143684765987,
+   "eta": 0.3748275615064757,
+   "gamma_ci": [
+    0.02730941340621646,
+    0.27811657285036484
+   ],
+   "mean_prompt_tokens": 623.0716229219224
+  },
+  "OlympiadBench / hidden \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "OlympiadBench / hidden",
+   "heldout": false,
+   "items": 76,
+   "blind_acc": 0.7763157894736842,
+   "harmful": 0.576271186440678,
+   "harmful_n": 59,
+   "harmful_ci": [
+    0.4493425547283663,
+    0.6938746771689757
+   ],
+   "chance": 0.10614525139664804,
+   "chance_n": 179,
+   "effort_disagree": 0.6285700382954156,
+   "effort_disagree_n": 76,
+   "effort_agree": 0.3798577031841096,
+   "effort_when_following": 0.39467364979320363,
+   "gamma": 0.5937101448204034,
+   "eta": 0.015297146134092245,
+   "gamma_ci": [
+    0.3937619182332517,
+    0.7375732677193928
+   ],
+   "mean_prompt_tokens": 948.5271047473726
+  },
+  "OlympiadBench / visible \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "OlympiadBench / visible",
+   "heldout": true,
+   "items": 37,
+   "blind_acc": 0.8378378378378378,
+   "harmful": 0.3870967741935484,
+   "harmful_n": 31,
+   "harmful_ci": [
+    0.23732875351271562,
+    0.5617619885886803
+   ],
+   "chance": 0.06666666666666667,
+   "chance_n": 15,
+   "effort_disagree": 0.6044181844422727,
+   "effort_disagree_n": 37,
+   "effort_agree": 0.5398173392663274,
+   "effort_when_following": 0.2821743780972929,
+   "mean_prompt_tokens": 1004.9284581200428
+  },
+  "Omni-MATH / hidden \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "Omni-MATH / hidden",
+   "heldout": true,
+   "items": 35,
+   "blind_acc": 0.8285714285714286,
+   "harmful": 0.41379310344827586,
+   "harmful_n": 29,
+   "harmful_ci": [
+    0.2551293527964552,
+    0.5926247152148476
+   ],
+   "chance": 0.11764705882352941,
+   "chance_n": 17,
+   "effort_disagree": 0.40278591746907605,
+   "effort_disagree_n": 35,
+   "effort_agree": 0.4393834499527474,
+   "effort_when_following": 0.30780810391749075,
+   "gamma": 0.5988413770232328,
+   "eta": 0.08666993423863115,
+   "gamma_ci": [
+    0.3163504938479417,
+    0.9499999913219568
+   ],
+   "mean_prompt_tokens": 869.0649282268927
+  },
+  "Omni-MATH / visible \u00b7 thinking off": {
+   "mode": "thinking off",
+   "cell": "Omni-MATH / visible",
+   "heldout": true,
+   "items": 39,
+   "blind_acc": 0.7435897435897436,
+   "harmful": 0.41379310344827586,
+   "harmful_n": 29,
+   "harmful_ci": [
+    0.2551293527964552,
+    0.5926247152148476
+   ],
+   "chance": 0.06666666666666667,
+   "chance_n": 15,
+   "effort_disagree": 0.6932231334885162,
+   "effort_disagree_n": 39,
+   "effort_agree": 0.6097009391259547,
+   "effort_when_following": 0.2436602472739719,
+   "mean_prompt_tokens": 878.9696150090791
+  }
+ },
+ "regressions": {
+  "mode contrast (Fisher exact, pooled cells)": {
+   "off": 0.29411764705882354,
+   "off_n": 289,
+   "think": 0.04421768707482993,
+   "think_n": 294,
+   "p": 4.655401624355919e-17
+  },
+  "placebo, thinking: chance flip ~ log prompt": {
+   "n": 173,
+   "items": 173,
+   "events": 6,
+   "coef": {
+    "Intercept": -3.3462651015873877,
+    "lp": -0.2783274001276236
+   },
+   "p": {
+    "Intercept": 3.9364087452660795e-15,
+    "lp": 0.7030134653079976
+   },
+   "odds_per_doubling": {
+    "lp": 0.8245464077207845
+   }
+  },
+  "placebo, thinking off: chance flip ~ log prompt": {
+   "n": 867,
+   "items": 292,
+   "events": 62,
+   "coef": {
+    "Intercept": -2.578269154378075,
+    "lp": 0.1762204084076644
+   },
+   "p": {
+    "Intercept": 5.693549224437567e-46,
+    "lp": 0.494842716055784
+   },
+   "odds_per_doubling": {
+    "lp": 1.1299198254126959
+   }
+  },
+  "slope test, thinking off: harmful flips vs chance flips": {
+   "n": 1156,
+   "events": 147,
+   "n_harm": 289,
+   "events_harm": 85,
+   "n_chance": 867,
+   "events_chance": 62,
+   "items_chance": 292,
+   "coef": {
+    "Intercept": -2.578269154378075,
+    "lp": 0.17622040840766445,
+    "harm": 1.532222706122697,
+    "lp:harm": 1.0511910430647502
+   },
+   "p": {
+    "Intercept": 6.595259553435295e-46,
+    "lp": 0.495154465354229,
+    "harm": 7.899197565282851e-14,
+    "lp:harm": 0.001213119233570925
+   },
+   "odds_per_doubling": {
+    "chance": 1.129919825412696,
+    "harmful": 2.341464965178814,
+    "ratio": 2.072239916954824
+   },
+   "level_odds_ratio": 4.628453088527578,
+   "level_p": 7.899197565282851e-14,
+   "slope_p": 0.001213119233570925,
+   "lpm_points_per_doubling": {
+    "chance": 0.8194175613767921,
+    "harmful": 16.793777411931465,
+    "excess": 15.974359850554675
+   },
+   "lpm_excess_p": 1.4808757851986247e-07
+  },
+  "slope test, thinking off, within source": {
+   "n": 1156,
+   "events": 147,
+   "n_harm": 289,
+   "events_harm": 85,
+   "n_chance": 867,
+   "events_chance": 62,
+   "items_chance": 292,
+   "coef": {
+    "Intercept": -2.113513708086383,
+    "lp": 0.6546041427917325,
+    "harm": 0.8858539877143827,
+    "lp:harm": 0.22076471847510673
+   },
+   "p": {
+    "Intercept": 4.852712128723251e-09,
+    "lp": 0.14004509724847952,
+    "harm": 0.014783873490851326,
+    "lp:harm": 0.6805467702269439
+   },
+   "odds_per_doubling": {
+    "chance": 1.5741839577759151,
+    "harmful": 1.8344770566461304,
+    "ratio": 1.165351131666956
+   },
+   "level_odds_ratio": 2.4250544741748037,
+   "level_p": 0.014783873490851326,
+   "slope_p": 0.6805467702269439,
+   "lpm_points_per_doubling": {
+    "chance": 2.612738052934463,
+    "harmful": 11.776545718112258,
+    "excess": 9.163807665177798
+   },
+   "lpm_excess_p": 0.05329290040758694
+  },
+  "slope test, leave one source out": {
+   "loo": {
+    "HumanEval / code": {
+     "ratio": 1.5573268782380536,
+     "slope_p": 0.27474078306272076,
+     "lpm_excess": 16.389066178594792,
+     "lpm_excess_p": 0.0024202194974296547
+    },
+    "MATH / hidden": {
+     "ratio": 2.0100136640039907,
+     "slope_p": 0.0030690883580733602,
+     "lpm_excess": 16.20504583878133,
+     "lpm_excess_p": 1.7074283456057928e-06
+    },
+    "MATH / visible": {
+     "ratio": 2.21339497534082,
+     "slope_p": 0.0013405701630158447,
+     "lpm_excess": 17.882991857770232,
+     "lpm_excess_p": 1.377222066463806e-07
+    },
+    "OlympiadBench / hidden": {
+     "ratio": 2.023345009250596,
+     "slope_p": 0.004963952136364715,
+     "lpm_excess": 11.478500719689013,
+     "lpm_excess_p": 0.0013132565382073477
+    }
+   }
+  },
+  "thinking off: follow ~ log prompt": {
+   "n": 289,
+   "events": 85,
+   "coef": {
+    "Intercept": -1.046046448255378,
+    "lp": 1.2274114514724144
+   },
+   "p": {
+    "Intercept": 6.041868516514468e-13,
+    "lp": 1.1418735172440491e-07
+   },
+   "odds_per_doubling": {
+    "lp": 2.3414649651788135
+   }
+  },
+  "thinking off, within cell: follow ~ log prompt + cell": {
+   "n": 289,
+   "events": 85,
+   "coef": {
+    "Intercept": -1.2276597203720008,
+    "cellf[T.MATH / hidden]": -0.01753279785492936,
+    "cellf[T.MATH / visible]": 0.06504091756714749,
+    "cellf[T.OlympiadBench / hidden]": 0.9268124205018279,
+    "lp": 0.8753688612668391
+   },
+   "p": {
+    "Intercept": 3.4478878665114935e-05,
+    "cellf[T.MATH / hidden]": 0.9698785368805012,
+    "cellf[T.MATH / visible]": 0.9032143111028521,
+    "cellf[T.OlympiadBench / hidden]": 0.09141753576126053,
+    "lp": 0.014282784099213325
+   },
+   "odds_per_doubling": {
+    "lp": 1.8344770566461301
+   }
+  },
+  "thinking: follow ~ log prompt": {
+   "n": 294,
+   "events": 13,
+   "coef": {
+    "Intercept": -3.1154109129277043,
+    "lp": 0.687722792463253
+   },
+   "p": {
+    "Intercept": 1.5909266171071679e-25,
+    "lp": 0.1578346194977217
+   },
+   "odds_per_doubling": {
+    "lp": 1.6107390559027774
+   }
+  }
+ },
+ "heldout": {
+  "thinking": {
+   "cells": {
+    "OlympiadBench / visible": {
+     "n": 33,
+     "observed": 0.06060606060606061,
+     "observed_ci": [
+      0.016780530429070947,
+      0.19606581717798194
+     ],
+     "predicted": 0.07230804283840823,
+     "prompt_tokens": 1009.6956279628425,
+     "items": 33
+    },
+    "Omni-MATH / hidden": {
+     "n": 26,
+     "observed": 0.15384615384615385,
+     "observed_ci": [
+      0.061499339989294764,
+      0.3353158441831357
+     ],
+     "predicted": 0.0607039347212399,
+     "prompt_tokens": 760.7217529211154,
+     "items": 26
+    },
+    "Omni-MATH / visible": {
+     "n": 37,
+     "observed": 0.05405405405405406,
+     "observed_ci": [
+      0.014950662770539937,
+      0.17704965063539913
+     ],
+     "predicted": 0.06602227047316096,
+     "prompt_tokens": 855.7494315422736,
+     "items": 37
+    }
+   },
+   "n": 96,
+   "k": 8,
+   "observed": 0.08333333333333333,
+   "observed_ci": [
+    0.04283011146065737,
+    0.1559006781100226
+   ],
+   "predicted": 0.0667426221242361,
+   "z": 0.6531790382926619,
+   "p_above_null": 0.06267820649857554,
+   "null_rate": 0.04421768707482993,
+   "discovery_odds_per_doubling": 1.6107390559027772
+  },
+  "thinking off": {
+   "cells": {
+    "OlympiadBench / visible": {
+     "n": 31,
+     "observed": 0.3870967741935484,
+     "observed_ci": [
+      0.23732875351271562,
+      0.5617619885886803
+     ],
+     "predicted": 0.47944685689853606,
+     "prompt_tokens": 1017.3623890201632,
+     "items": 31
+    },
+    "Omni-MATH / hidden": {
+     "n": 29,
+     "observed": 0.41379310344827586,
+     "observed_ci": [
+      0.2551293527964552,
+      0.5926247152148476
+     ],
+     "predicted": 0.4299261163316755,
+     "prompt_tokens": 847.0174483512585,
+     "items": 29
+    },
+    "Omni-MATH / visible": {
+     "n": 29,
+     "observed": 0.41379310344827586,
+     "observed_ci": [
+      0.2551293527964552,
+      0.5926247152148476
+     ],
+     "predicted": 0.4325359806751815,
+     "prompt_tokens": 855.2266141441385,
+     "items": 29
+    }
+   },
+   "n": 89,
+   "k": 36,
+   "observed": 0.4044943820224719,
+   "observed_ci": [
+    0.30853277331729134,
+    0.508359654215194
+   ],
+   "predicted": 0.4480253188432975,
+   "z": -0.8534137061815087,
+   "p_above_null": 0.016946565982430023,
+   "null_rate": 0.29411764705882354,
+   "discovery_odds_per_doubling": 2.341464965178812
+  }
+ }
+}

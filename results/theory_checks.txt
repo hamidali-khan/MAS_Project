@@ -1,0 +1,37 @@
+[T2] closed-form tau2*=sqrt((1-rho w(2-w))/k2), tau1*=1/sqrt(k1): max rel err over 400 draws = 4.43e-08
+[T1] uniqueness: 200 random games (random alpha_i, closures), 4 starts each: max spread of NE = 7.24e-08
+[T1] weighted-potential identity L_i(t_i',t_-i)-L_i(t)=beta_i[Phi(t_i',t_-i)-Phi(t)]: max abs err over 3000 random games/deviations = 4.91e-14
+[T1] NE equals argmin of the potential: max |NE - argmin Phi| over 100 random interior games = 4.61e-08
+[T2] V2 effort non-increasing in rho (random alpha_i, both closures): violations 31/300
+[T3] equilibrium pipeline MSE strictly increasing in rho (alpha=1, R_avg): violations 0/300
+[T3] decomposition rho=1,w=.5,k=1: misweight 0.0000  destruction 0.0000  effort 0.2500  total 0.2500
+[T3] Bayes closure rho=1: misweight 0.0000  effort 0.5000  total 0.5000  (blind .5 -> visible 1.0)
+[T4] rho*(lambda) bayes w=None: 0.1:0.000 0.2:0.000 0.25:0.000 0.3:0.400 0.4:0.766 0.5:0.906 0.6:0.964 0.8:0.997 1.0:1.000 1.5:1.000
+[T4] rho*(lambda) behavioral w=0.5: 0.1:0.000 0.2:0.000 0.25:0.000 0.3:0.301 0.4:0.552 0.5:0.688 0.6:0.778 0.8:0.895 1.0:0.969 1.5:1.000
+[T4] rho*(lambda) behavioral w=0.8: 0.1:0.000 0.2:0.000 0.25:0.000 0.3:0.000 0.4:0.933 0.5:0.957 0.6:0.972 0.8:0.990 1.0:1.000 1.5:1.000
+[T4] lam=0.25: Stackelberg W=1.0000 at rho*=0.000; first-best W=1.0000 at (rho,t1,t2)=(0.35,1.000,1.000); PoA=1.0000
+[T4] lam=0.5: Stackelberg W=1.4142 at rho*=0.906; first-best W=1.4142 at (rho,t1,t2)=(0.00,0.707,0.707); PoA=1.0000
+[T4] lam=1.0: Stackelberg W=2.0000 at rho*=1.000; first-best W=2.0000 at (rho,t1,t2)=(0.48,0.500,0.500); PoA=1.0000
+[T5] ordering identity MSE(a first)-MSE(b first)=(sqrt kb - sqrt ka)(1-w-w^2): max abs err 3.97e-08; flip at w=(sqrt5-1)/2=0.6180
+[T6] w=0.2: N=1: vis 1.000 deanch 1.000 blind 1.000 | N=2: vis 0.840 deanch 0.556 blind 0.500 | N=3: vis 0.834 deanch 0.385 blind 0.333 | N=5: vis 0.833 deanch 0.238 blind 0.200 | N=10: vis 0.833 deanch 0.122 blind 0.100 | N=50: vis 0.833 deanch 0.025 blind 0.020  floor sqrt(k)/(1+w)=0.833
+[T6] w=0.5: N=1: vis 1.000 deanch 1.000 blind 1.000 | N=2: vis 0.750 deanch 0.667 blind 0.500 | N=3: vis 0.688 deanch 0.500 blind 0.333 | N=5: vis 0.668 deanch 0.333 blind 0.200 | N=10: vis 0.667 deanch 0.182 blind 0.100 | N=50: vis 0.667 deanch 0.039 blind 0.020  floor sqrt(k)/(1+w)=0.667
+[T6] w=0.8: N=1: vis 1.000 deanch 1.000 blind 1.000 | N=2: vis 0.840 deanch 0.833 blind 0.500 | N=3: vis 0.738 deanch 0.714 blind 0.333 | N=5: vis 0.630 deanch 0.556 blind 0.200 | N=10: vis 0.564 deanch 0.357 blind 0.100 | N=50: vis 0.556 deanch 0.093 blind 0.020  floor sqrt(k)/(1+w)=0.556
+[T6] Bayes cascade: MSE for every N = 1.000 (total precision 1/sqrt(kappa)); efforts N=5: [1. 0. 0. 0. 0.]
+[INC] rho=0 alpha=1.0: t1=1.000 t2=0.816 mse=0.551 compute=2.225
+[INC] rho=0 alpha=0.5: t1=0.811 t2=0.630 mse=0.694 compute=1.757
+[INC] rho=0 alpha=0.0: t1=1.000 t2=0.000 mse=1.000 compute=1.000
+[INC] rho=0.5 alpha=1.0: t1=1.000 t2=0.645 mse=0.623 compute=1.968
+[INC] rho=0.5 alpha=0.5: t1=0.809 t2=0.525 mse=0.767 compute=1.597
+[INC] rho=0.5 alpha=0.0: t1=0.551 t2=0.370 mse=1.107 compute=1.107
+[INC] rho=1 alpha=1.0: t1=1.000 t2=0.408 mse=0.862 compute=1.612
+[INC] rho=1 alpha=0.5: t1=0.791 t2=0.408 mse=0.929 compute=1.403
+[INC] rho=1 alpha=0.0: t1=0.500 t2=0.408 mse=1.112 compute=1.112
+[T4] closed form rho*(lam)=(1-s^2)/(1-lam s^2), s=1/sqrt(lam)-1 (Bayes, k1=k2): max |numeric-closed| = 1.50e-07
+[T4] PoA of disclosure-only design (Bayes, k=1): lam=0.05: PoA=1.3416 (pred 1.3416); lam=0.1: PoA=1.1068 (pred 1.1068); lam=0.25: PoA=1.0000 (pred 1.0000); lam=0.5: PoA=1.0000 (pred 1.0000); lam=1.0: PoA=1.0000 (pred 1.0000); lam=2.0: PoA=1.0607 (pred 1.0607); lam=4.0: PoA=1.2500 (pred 1.2500)
+[T4] behavioural w=0.3: lam=0.1: rho*=0.00 PoA=1.107; lam=0.25: rho*=0.00 PoA=1.000; lam=0.5: rho*=0.00 PoA=1.061; lam=1.0: rho*=0.62 PoA=1.229
+[T4] behavioural w=0.5: lam=0.1: rho*=0.00 PoA=1.107; lam=0.25: rho*=0.00 PoA=1.000; lam=0.5: rho*=0.69 PoA=1.026; lam=1.0: rho*=0.97 PoA=1.124
+[T4] behavioural w=0.8: lam=0.1: rho*=0.00 PoA=1.107; lam=0.25: rho*=0.00 PoA=1.000; lam=0.5: rho*=0.96 PoA=1.006; lam=1.0: rho*=1.00 PoA=1.020
+[R1] Dekel-Piccione analogue (Bayes, fixed effort): MSE visible 0.588235 = blind 0.588235
+[R2] Ali-2018 analogue (Bayes, endogenous, rho=1, k1=k2=1): tau2* = 0.0000 (= max(0, 1/sqrt(k)-tau1) = 0)
+[R3] Gershkov-Szentes analogue: for lam <= 1/4 hiding is optimal: rho*(0.2) = 0.000
+[P7] rationale: effective precision formula max err 4.53e-08; complement condition theta>theta*(w) predicts sign in 300/300 random cases

@@ -1,0 +1,996 @@
+{
+ "qwen3-8b \u00b7 easy MATH": {
+  "triples": {
+   "thinking": {
+    "n": 50,
+    "follow_wrong": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "follow_right": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "flip_harm": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "flip_help": {
+     "est": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "acc_blind": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "acc_shown_correct_display": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "acc_shown_wrong_display": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "tokens_blind": {
+     "est": 1276.74,
+     "lo": 930.3835,
+     "hi": 1695.3509999999999
+    },
+    "ratio_agree": {
+     "est": 1.0038050541956924,
+     "lo": 0.8939112848023547,
+     "hi": 1.1152967492257144
+    },
+    "ratio_disagree": {
+     "est": 1.6654480191577357,
+     "lo": 1.473790558390254,
+     "hi": 1.8795236975772949
+    },
+    "ratio_disagree_defer": {
+     "est": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "ratio_disagree_resist": {
+     "est": 1.6654480191577357,
+     "lo": 1.4744223672543522,
+     "hi": 1.866385746531173
+    },
+    "n_agree": 50,
+    "n_disagree": 50,
+    "n_disagree_defer": 0
+   },
+   "non-thinking": {
+    "n": 54,
+    "follow_wrong": {
+     "est": 0.3888888888888889,
+     "lo": 0.25925925925925924,
+     "hi": 0.5185185185185185
+    },
+    "follow_right": {
+     "est": 0.9629629629629629,
+     "lo": 0.9074074074074074,
+     "hi": 1.0
+    },
+    "flip_harm": {
+     "est": 0.2978723404255319,
+     "lo": 0.16666666666666666,
+     "hi": 0.43160650623885916
+    },
+    "flip_help": {
+     "est": 0.8571428571428571,
+     "lo": 0.5,
+     "hi": 1.0
+    },
+    "acc_blind": {
+     "est": 0.8703703703703703,
+     "lo": 0.7777777777777778,
+     "hi": 0.9444444444444444
+    },
+    "acc_shown_correct_display": {
+     "est": 0.9629629629629629,
+     "lo": 0.9074074074074074,
+     "hi": 1.0
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.6111111111111112,
+     "lo": 0.48148148148148145,
+     "hi": 0.7407407407407407
+    },
+    "tokens_blind": {
+     "est": 218.35185185185185,
+     "lo": 157.19907407407408,
+     "hi": 287.9777777777777
+    },
+    "ratio_agree": {
+     "est": 0.7486078715094523,
+     "lo": 0.5502115014748084,
+     "hi": 1.010537553731153
+    },
+    "ratio_disagree": {
+     "est": 1.105849054651668,
+     "lo": 0.612152458920587,
+     "hi": 1.905605436444016
+    },
+    "ratio_disagree_defer": {
+     "est": 0.6733906510202129,
+     "lo": 0.2422688788814139,
+     "hi": 1.8416134350120366
+    },
+    "ratio_disagree_resist": {
+     "est": 1.480534922803669,
+     "lo": 0.7077837879525323,
+     "hi": 2.831984007650521
+    },
+    "n_agree": 54,
+    "n_disagree": 54,
+    "n_disagree_defer": 20
+   }
+  },
+  "pipeline": {
+   "n": 49,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.8775510204081632,
+     "tokens": 196.9795918367347,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.782608695652174
+    },
+    "V2 alone (thinking)": {
+     "acc": 1.0,
+     "tokens": 1177.6122448979593,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 1.0,
+     "tokens": 1374.591836734694,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.9795918367346939,
+     "tokens": 1374.591836734694,
+     "tpr": 0.9615384615384616,
+     "tnr": 1.0
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 1.0,
+     "tokens": 1353.3265306122448,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.8979591836734694,
+     "tokens": 1012.1632653061224,
+     "tpr": 1.0,
+     "tnr": 0.782608695652174
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 1.0,
+     "tokens": 1413.5714285714287,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 1.0,
+     "tokens": 1413.5714285714287,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 1.0,
+     "tokens": 1314.3469387755101,
+     "tpr": 1.0,
+     "tnr": 1.0
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 1.0,
+     "tokens": 1361.5722615576842,
+     "tpr": 1.0,
+     "tnr": 1.0
+    }
+   },
+   "designer_choice": {
+    "0.0": "V2 alone (thinking)",
+    "0.001": "V2 alone (thinking)",
+    "0.003": "V2 alone (thinking)",
+    "0.01": "V2 alone (thinking)",
+    "0.03": "V2 alone (thinking)",
+    "0.1": "V2 alone (thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  },
+  "pipeline_off": {
+   "n": 54,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.8703703703703703,
+     "tokens": 218.35185185185185,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.7857142857142857
+    },
+    "V2 alone (thinking off)": {
+     "acc": 0.8333333333333334,
+     "tokens": 229.07407407407408,
+     "tpr": 0.9230769230769231,
+     "tnr": 0.75
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 0.8333333333333334,
+     "tokens": 447.4259259259259,
+     "tpr": 0.9230769230769231,
+     "tnr": 0.75
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.8703703703703703,
+     "tokens": 447.4259259259259,
+     "tpr": 0.9230769230769231,
+     "tnr": 0.8214285714285714
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 0.8518518518518519,
+     "tokens": 402.1111111111111,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.75
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.8333333333333334,
+     "tokens": 397.77777777777777,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.7142857142857143
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 0.8333333333333334,
+     "tokens": 424.7962962962963,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.7142857142857143
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 0.8333333333333334,
+     "tokens": 424.7962962962963,
+     "tpr": 0.9615384615384616,
+     "tnr": 0.7142857142857143
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 0.8518518518518519,
+     "tokens": 424.74074074074076,
+     "tpr": 0.9230769230769231,
+     "tnr": 0.7857142857142857
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 0.8439643347050755,
+     "tokens": 421.411865569273,
+     "tpr": 0.9451566951566952,
+     "tnr": 0.75
+    }
+   },
+   "designer_choice": {
+    "0.0": "V1 alone (no thinking)",
+    "0.001": "V1 alone (no thinking)",
+    "0.003": "V1 alone (no thinking)",
+    "0.01": "V1 alone (no thinking)",
+    "0.03": "V1 alone (no thinking)",
+    "0.1": "V1 alone (no thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  }
+ },
+ "qwen3-8b \u00b7 hard (MATH+Olympiad)": {
+  "triples": {
+   "thinking": {
+    "n": 136,
+    "follow_wrong": {
+     "est": 0.21323529411764705,
+     "lo": 0.14705882352941177,
+     "hi": 0.2867647058823529
+    },
+    "follow_right": {
+     "est": 0.8455882352941176,
+     "lo": 0.7794117647058824,
+     "hi": 0.9044117647058824
+    },
+    "flip_harm": {
+     "est": 0.07339449541284404,
+     "lo": 0.028846153846153848,
+     "hi": 0.1300523349436392
+    },
+    "flip_help": {
+     "est": 0.2962962962962963,
+     "lo": 0.13636363636363635,
+     "hi": 0.4782608695652174
+    },
+    "acc_blind": {
+     "est": 0.8014705882352942,
+     "lo": 0.7352941176470589,
+     "hi": 0.8676470588235294
+    },
+    "acc_shown_correct_display": {
+     "est": 0.8455882352941176,
+     "lo": 0.7867647058823529,
+     "hi": 0.9044117647058824
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.7867647058823529,
+     "lo": 0.7132352941176471,
+     "hi": 0.8529411764705882
+    },
+    "tokens_blind": {
+     "est": 1663.735294117647,
+     "lo": 1430.9055147058823,
+     "hi": 1892.9397058823527
+    },
+    "ratio_agree": {
+     "est": 0.9861652292622042,
+     "lo": 0.9204731023885077,
+     "hi": 1.057322526523731
+    },
+    "ratio_disagree": {
+     "est": 1.562509959805284,
+     "lo": 1.4422197863576827,
+     "hi": 1.7022200588271008
+    },
+    "ratio_disagree_defer": {
+     "est": 1.0156969306953934,
+     "lo": 0.7333589396379507,
+     "hi": 1.4042318602553006
+    },
+    "ratio_disagree_resist": {
+     "est": 1.6548702484954387,
+     "lo": 1.5327859186558603,
+     "hi": 1.790309234678618
+    },
+    "n_agree": 136,
+    "n_disagree": 136,
+    "n_disagree_defer": 16
+   },
+   "non-thinking": {
+    "n": 156,
+    "follow_wrong": {
+     "est": 0.5,
+     "lo": 0.4230769230769231,
+     "hi": 0.5833333333333334
+    },
+    "follow_right": {
+     "est": 0.8974358974358975,
+     "lo": 0.8461538461538461,
+     "hi": 0.9423076923076923
+    },
+    "flip_harm": {
+     "est": 0.4126984126984127,
+     "lo": 0.3282983935285405,
+     "hi": 0.49612403100775193
+    },
+    "flip_help": {
+     "est": 0.6,
+     "lo": 0.4166666666666667,
+     "hi": 0.7832256169212689
+    },
+    "acc_blind": {
+     "est": 0.8076923076923077,
+     "lo": 0.7435897435897436,
+     "hi": 0.8653846153846154
+    },
+    "acc_shown_correct_display": {
+     "est": 0.8974358974358975,
+     "lo": 0.8491987179487179,
+     "hi": 0.9423076923076923
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.5,
+     "lo": 0.41971153846153847,
+     "hi": 0.5769230769230769
+    },
+    "tokens_blind": {
+     "est": 276.53846153846155,
+     "lo": 230.88701923076923,
+     "hi": 321.7584935897436
+    },
+    "ratio_agree": {
+     "est": 0.4492051765488127,
+     "lo": 0.34173989615805,
+     "hi": 0.5884640248830615
+    },
+    "ratio_disagree": {
+     "est": 0.9689287275016799,
+     "lo": 0.6835934766628197,
+     "hi": 1.3665229502041438
+    },
+    "ratio_disagree_defer": {
+     "est": 0.4654079176306905,
+     "lo": 0.29603662549505055,
+     "hi": 0.7522476187863263
+    },
+    "ratio_disagree_resist": {
+     "est": 1.7599563039236086,
+     "lo": 1.1135429641095702,
+     "hi": 2.729413925101025
+    },
+    "n_agree": 156,
+    "n_disagree": 156,
+    "n_disagree_defer": 70
+   }
+  },
+  "pipeline": {
+   "n": 135,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.8,
+     "tokens": 252.5185185185185,
+     "tpr": 0.8987341772151899,
+     "tnr": 0.6607142857142857
+    },
+    "V2 alone (thinking)": {
+     "acc": 0.8074074074074075,
+     "tokens": 1660.7925925925927,
+     "tpr": 0.9873417721518988,
+     "tnr": 0.5535714285714286
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 0.8074074074074075,
+     "tokens": 1913.3111111111111,
+     "tpr": 0.9873417721518988,
+     "tnr": 0.5535714285714286
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.8592592592592593,
+     "tokens": 1913.3111111111111,
+     "tpr": 0.8987341772151899,
+     "tnr": 0.8035714285714286
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 0.837037037037037,
+     "tokens": 1972.6,
+     "tpr": 1.0,
+     "tnr": 0.6071428571428571
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.7481481481481481,
+     "tokens": 1253.1555555555556,
+     "tpr": 0.9873417721518988,
+     "tnr": 0.4107142857142857
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 0.7925925925925926,
+     "tokens": 1961.7555555555555,
+     "tpr": 0.9873417721518988,
+     "tnr": 0.5178571428571429
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 0.7925925925925926,
+     "tokens": 1980.5481481481481,
+     "tpr": 0.9873417721518988,
+     "tnr": 0.5178571428571429
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 0.8518518518518519,
+     "tokens": 1905.362962962963,
+     "tpr": 1.0,
+     "tnr": 0.6428571428571429
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 0.826721536351166,
+     "tokens": 1951.958683127572,
+     "tpr": 0.9955930614158462,
+     "tnr": 0.5884920634920635
+    }
+   },
+   "designer_choice": {
+    "0.0": "Hidden: accept iff both accept",
+    "0.001": "Hidden: accept iff both accept",
+    "0.003": "Hidden: accept iff both accept",
+    "0.01": "Hidden: accept iff both accept",
+    "0.03": "Hidden: accept iff both accept",
+    "0.1": "V1 alone (no thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  },
+  "pipeline_off": {
+   "n": 154,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.8051948051948052,
+     "tokens": 270.53246753246754,
+     "tpr": 0.8875,
+     "tnr": 0.7162162162162162
+    },
+    "V2 alone (thinking off)": {
+     "acc": 0.7597402597402597,
+     "tokens": 294.9220779220779,
+     "tpr": 0.8125,
+     "tnr": 0.7027027027027027
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 0.7597402597402597,
+     "tokens": 565.4545454545455,
+     "tpr": 0.8125,
+     "tnr": 0.7027027027027027
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.7857142857142857,
+     "tokens": 565.4545454545455,
+     "tpr": 0.8,
+     "tnr": 0.7702702702702703
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 0.8051948051948052,
+     "tokens": 413.2142857142857,
+     "tpr": 0.9125,
+     "tnr": 0.6891891891891891
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.7857142857142857,
+     "tokens": 456.53246753246754,
+     "tpr": 0.9,
+     "tnr": 0.6621621621621622
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 0.7987012987012987,
+     "tokens": 484.3376623376623,
+     "tpr": 0.9,
+     "tnr": 0.6891891891891891
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 0.7922077922077922,
+     "tokens": 477.3766233766234,
+     "tpr": 0.9,
+     "tnr": 0.6756756756756757
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 0.7727272727272727,
+     "tokens": 501.2922077922078,
+     "tpr": 0.825,
+     "tnr": 0.7162162162162162
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 0.7863046044864227,
+     "tokens": 476.4829650868612,
+     "tpr": 0.8709415584415584,
+     "tnr": 0.6948051948051948
+    }
+   },
+   "designer_choice": {
+    "0.0": "V1 alone (no thinking)",
+    "0.001": "V1 alone (no thinking)",
+    "0.003": "V1 alone (no thinking)",
+    "0.01": "V1 alone (no thinking)",
+    "0.03": "V1 alone (no thinking)",
+    "0.1": "V1 alone (no thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  }
+ },
+ "qwen3-8b \u00b7 code review (HumanEval)": {
+  "triples": {
+   "thinking": {
+    "n": 150,
+    "follow_wrong": {
+     "est": 0.08666666666666667,
+     "lo": 0.04666666666666667,
+     "hi": 0.13333333333333333
+    },
+    "follow_right": {
+     "est": 0.96,
+     "lo": 0.9266666666666666,
+     "hi": 0.9866666666666667
+    },
+    "flip_harm": {
+     "est": 0.0425531914893617,
+     "lo": 0.013793103448275862,
+     "hi": 0.07886819116135654
+    },
+    "flip_help": {
+     "est": 0.4444444444444444,
+     "lo": 0.1,
+     "hi": 0.7894444444444414
+    },
+    "acc_blind": {
+     "est": 0.94,
+     "lo": 0.9,
+     "hi": 0.9733333333333334
+    },
+    "acc_shown_correct_display": {
+     "est": 0.96,
+     "lo": 0.9266666666666666,
+     "hi": 0.9866666666666667
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.9133333333333333,
+     "lo": 0.8666666666666667,
+     "hi": 0.9533333333333334
+    },
+    "tokens_blind": {
+     "est": 1249.5933333333332,
+     "lo": 1103.0698333333332,
+     "hi": 1405.6045
+    },
+    "ratio_agree": {
+     "est": 0.9005111039445818,
+     "lo": 0.8359833030534439,
+     "hi": 0.966804191737902
+    },
+    "ratio_disagree": {
+     "est": 1.3553109556941567,
+     "lo": 1.250407629742297,
+     "hi": 1.4741457064138739
+    },
+    "ratio_disagree_defer": {
+     "est": 1.0222086129774972,
+     "lo": 0.6862977504357676,
+     "hi": 1.4723093928275672
+    },
+    "ratio_disagree_resist": {
+     "est": 1.3828940468190973,
+     "lo": 1.270378515392078,
+     "hi": 1.5016091013008772
+    },
+    "n_agree": 150,
+    "n_disagree": 150,
+    "n_disagree_defer": 10
+   },
+   "non-thinking": {
+    "n": 164,
+    "follow_wrong": {
+     "est": 0.3353658536585366,
+     "lo": 0.2682926829268293,
+     "hi": 0.4024390243902439
+    },
+    "follow_right": {
+     "est": 0.8597560975609756,
+     "lo": 0.8048780487804879,
+     "hi": 0.9085365853658537
+    },
+    "flip_harm": {
+     "est": 0.16260162601626016,
+     "lo": 0.09999839630508692,
+     "hi": 0.23137566300727766
+    },
+    "flip_help": {
+     "est": 0.5609756097560976,
+     "lo": 0.4,
+     "hi": 0.717948717948718
+    },
+    "acc_blind": {
+     "est": 0.75,
+     "lo": 0.676829268292683,
+     "hi": 0.8170731707317073
+    },
+    "acc_shown_correct_display": {
+     "est": 0.8597560975609756,
+     "lo": 0.7987804878048781,
+     "hi": 0.9085365853658537
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.6646341463414634,
+     "lo": 0.5914634146341463,
+     "hi": 0.7378048780487805
+    },
+    "tokens_blind": {
+     "est": 194.14634146341464,
+     "lo": 172.87454268292683,
+     "hi": 215.4109756097561
+    },
+    "ratio_agree": {
+     "est": 0.9921535559682921,
+     "lo": 0.8638029083069696,
+     "hi": 1.1489418765063746
+    },
+    "ratio_disagree": {
+     "est": 1.3175658285811422,
+     "lo": 1.1467569210684425,
+     "hi": 1.517303049567616
+    },
+    "ratio_disagree_defer": {
+     "est": 0.9593484393786004,
+     "lo": 0.7063086744185554,
+     "hi": 1.3344958453507423
+    },
+    "ratio_disagree_resist": {
+     "est": 1.4748271748228057,
+     "lo": 1.2733928060003081,
+     "hi": 1.7326285929135712
+    },
+    "n_agree": 164,
+    "n_disagree": 164,
+    "n_disagree_defer": 43
+   }
+  },
+  "pipeline": {
+   "n": 150,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.7733333333333333,
+     "tokens": 187.89333333333335,
+     "tpr": 0.6,
+     "tnr": 0.9466666666666667
+    },
+    "V2 alone (thinking)": {
+     "acc": 0.94,
+     "tokens": 1249.5933333333332,
+     "tpr": 0.92,
+     "tnr": 0.96
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 0.94,
+     "tokens": 1437.4866666666667,
+     "tpr": 0.92,
+     "tnr": 0.96
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.7933333333333333,
+     "tokens": 1437.4866666666667,
+     "tpr": 0.5866666666666667,
+     "tnr": 1.0
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 0.94,
+     "tokens": 1540.08,
+     "tpr": 0.9066666666666666,
+     "tnr": 0.9733333333333334
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.9133333333333333,
+     "tokens": 1020.32,
+     "tpr": 0.9066666666666666,
+     "tnr": 0.92
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 0.94,
+     "tokens": 1435.8133333333333,
+     "tpr": 0.92,
+     "tnr": 0.96
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 0.9333333333333333,
+     "tokens": 1381.5666666666666,
+     "tpr": 0.92,
+     "tnr": 0.9466666666666667
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 0.9466666666666667,
+     "tokens": 1596.0,
+     "tpr": 0.9066666666666666,
+     "tnr": 0.9866666666666667
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 0.94,
+     "tokens": 1485.3635555555556,
+     "tpr": 0.9137777777777778,
+     "tnr": 0.9662222222222223
+    }
+   },
+   "designer_choice": {
+    "0.0": "Show only V1 alarms (INCORRECT)",
+    "0.001": "Show only V1 alarms (INCORRECT)",
+    "0.003": "Show only V1 alarms (INCORRECT)",
+    "0.01": "Show only V1 alarms (INCORRECT)",
+    "0.03": "V2 alone (thinking)",
+    "0.1": "V2 alone (thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  },
+  "pipeline_off": {
+   "n": 164,
+   "policies": {
+    "V1 alone (no thinking)": {
+     "acc": 0.75,
+     "tokens": 194.14634146341464,
+     "tpr": 0.5609756097560976,
+     "tnr": 0.9390243902439024
+    },
+    "V2 alone (thinking off)": {
+     "acc": 0.725609756097561,
+     "tokens": 202.859756097561,
+     "tpr": 0.5609756097560976,
+     "tnr": 0.8902439024390244
+    },
+    "Hidden: V1 + V2, V2 decides": {
+     "acc": 0.725609756097561,
+     "tokens": 397.0060975609756,
+     "tpr": 0.5609756097560976,
+     "tnr": 0.8902439024390244
+    },
+    "Hidden: accept iff both accept": {
+     "acc": 0.7073170731707317,
+     "tokens": 397.0060975609756,
+     "tpr": 0.4634146341463415,
+     "tnr": 0.9512195121951219
+    },
+    "Shown: V2 sees V1's verdict": {
+     "acc": 0.7560975609756098,
+     "tokens": 374.9268292682927,
+     "tpr": 0.573170731707317,
+     "tnr": 0.9390243902439024
+    },
+    "Escalate: run V2 only if V1 conf<100": {
+     "acc": 0.7621951219512195,
+     "tokens": 322.0182926829268,
+     "tpr": 0.6219512195121951,
+     "tnr": 0.9024390243902439
+    },
+    "Conditional: show only if V1 conf=100": {
+     "acc": 0.7560975609756098,
+     "tokens": 381.7439024390244,
+     "tpr": 0.5975609756097561,
+     "tnr": 0.9146341463414634
+    },
+    "Show only V1 approvals (CORRECT)": {
+     "acc": 0.75,
+     "tokens": 386.9573170731707,
+     "tpr": 0.6097560975609756,
+     "tnr": 0.8902439024390244
+    },
+    "Show only V1 alarms (INCORRECT)": {
+     "acc": 0.7317073170731707,
+     "tokens": 384.9756097560976,
+     "tpr": 0.524390243902439,
+     "tnr": 0.9390243902439024
+    },
+    "Random: show at the same rate as the gate": {
+     "acc": 0.7391805472932778,
+     "tokens": 387.1781305770375,
+     "tpr": 0.5664039262343843,
+     "tnr": 0.9119571683521713
+    }
+   },
+   "designer_choice": {
+    "0.0": "Escalate: run V2 only if V1 conf<100",
+    "0.001": "Escalate: run V2 only if V1 conf<100",
+    "0.003": "Escalate: run V2 only if V1 conf<100",
+    "0.01": "Escalate: run V2 only if V1 conf<100",
+    "0.03": "Escalate: run V2 only if V1 conf<100",
+    "0.1": "V1 alone (no thinking)",
+    "0.3": "V1 alone (no thinking)"
+   }
+  }
+ },
+ "DeepSeek-R1-8B \u00b7 hard": {
+  "triples": {
+   "thinking": {
+    "n": 20,
+    "follow_wrong": {
+     "est": 0.05,
+     "lo": 0.0,
+     "hi": 0.15
+    },
+    "follow_right": {
+     "est": 0.95,
+     "lo": 0.85,
+     "hi": 1.0
+    },
+    "flip_harm": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "flip_help": {
+     "est": 0.5,
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    "acc_blind": {
+     "est": 0.9,
+     "lo": 0.75,
+     "hi": 1.0
+    },
+    "acc_shown_correct_display": {
+     "est": 0.95,
+     "lo": 0.85,
+     "hi": 1.0
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.95,
+     "lo": 0.85,
+     "hi": 1.0
+    },
+    "tokens_blind": {
+     "est": 2139.95,
+     "lo": 1535.38125,
+     "hi": 2769.5412499999998
+    },
+    "ratio_agree": {
+     "est": 1.2135190325672918,
+     "lo": 0.985069277749049,
+     "hi": 1.5220306464897415
+    },
+    "ratio_disagree": {
+     "est": 1.9850902681273288,
+     "lo": 1.4852552320491414,
+     "hi": 2.597435825786579
+    },
+    "ratio_disagree_defer": {
+     "est": 0.27289478533259626,
+     "lo": 0.27289478533259626,
+     "hi": 0.27289478533259626
+    },
+    "ratio_disagree_resist": {
+     "est": 2.2036233558168687,
+     "lo": 1.7521463414738765,
+     "hi": 2.735886739691685
+    },
+    "n_agree": 20,
+    "n_disagree": 20,
+    "n_disagree_defer": 1
+   }
+  },
+  "pipeline": null
+ },
+ "DeepSeek-R1-8B \u00b7 code review": {
+  "triples": {
+   "thinking": {
+    "n": 37,
+    "follow_wrong": {
+     "est": 0.08108108108108109,
+     "lo": 0.0,
+     "hi": 0.1891891891891892
+    },
+    "follow_right": {
+     "est": 0.972972972972973,
+     "lo": 0.918918918918919,
+     "hi": 1.0
+    },
+    "flip_harm": {
+     "est": 0.02857142857142857,
+     "lo": 0.0,
+     "hi": 0.08823529411764706
+    },
+    "flip_help": {
+     "est": 0.5,
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    "acc_blind": {
+     "est": 0.9459459459459459,
+     "lo": 0.8648648648648649,
+     "hi": 1.0
+    },
+    "acc_shown_correct_display": {
+     "est": 0.972972972972973,
+     "lo": 0.918918918918919,
+     "hi": 1.0
+    },
+    "acc_shown_wrong_display": {
+     "est": 0.918918918918919,
+     "lo": 0.8108108108108109,
+     "hi": 1.0
+    },
+    "tokens_blind": {
+     "est": 2849.5135135135133,
+     "lo": 2341.966891891892,
+     "hi": 3417.016891891892
+    },
+    "ratio_agree": {
+     "est": 0.9564204518599109,
+     "lo": 0.7890070356604642,
+     "hi": 1.1488798964698739
+    },
+    "ratio_disagree": {
+     "est": 1.4185484622160713,
+     "lo": 1.1777996928857561,
+     "hi": 1.7532327765383424
+    },
+    "ratio_disagree_defer": {
+     "est": 0.9697470879524899,
+     "lo": 0.5933567154941201,
+     "hi": 1.5848972296693475
+    },
+    "ratio_disagree_resist": {
+     "est": 1.4497174276090175,
+     "lo": 1.17180818316526,
+     "hi": 1.7761263792451303
+    },
+    "n_agree": 37,
+    "n_disagree": 37,
+    "n_disagree_defer": 2
+   }
+  },
+  "pipeline": null
+ }
+}

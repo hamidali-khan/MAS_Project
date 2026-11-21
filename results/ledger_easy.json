@@ -1,0 +1,182 @@
+{
+ "n_items": 49,
+ "cells": {
+  "acc_blind_0": 1.0,
+  "tok_blind_0": 1867.4782608695652,
+  "acc_01": 1.0,
+  "tok_01": 2381.2608695652175,
+  "acc_00": 1.0,
+  "tok_00": 1623.391304347826,
+  "acc_blind_1": 1.0,
+  "tok_blind_1": 567.3461538461538,
+  "acc_11": 1.0,
+  "tok_11": 622.8461538461538,
+  "acc_10": 1.0,
+  "tok_10": 1213.5
+ },
+ "cells_ci": {
+  "acc_blind_0": [
+   1.0,
+   1.0
+  ],
+  "tok_blind_0": [
+   1347.8507437070937,
+   2515.8143333333333
+  ],
+  "acc_01": [
+   1.0,
+   1.0
+  ],
+  "tok_01": [
+   1897.6694347826087,
+   2971.422173913043
+  ],
+  "acc_00": [
+   1.0,
+   1.0
+  ],
+  "tok_00": [
+   1277.3449675324675,
+   2011.1034722222223
+  ],
+  "acc_blind_1": [
+   1.0,
+   1.0
+  ],
+  "tok_blind_1": [
+   413.7665178571429,
+   771.9633779264213
+  ],
+  "acc_11": [
+   1.0,
+   1.0
+  ],
+  "tok_11": [
+   430.26909722222223,
+   941.2491666666666
+  ],
+  "acc_10": [
+   1.0,
+   1.0
+  ],
+  "tok_10": [
+   857.990625,
+   1647.213620689655
+  ]
+ },
+ "v1_measured": {
+  "tpr": 0.9615384615384616,
+  "tnr": 0.782608695652174
+ },
+ "pi": 0.5306122448979592,
+ "map": {
+  "0": [
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide"
+  ],
+  "0.01": [
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide"
+  ],
+  "0.03": [
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide"
+  ],
+  "0.1": [
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide"
+  ],
+  "0.3": [
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "show alarms only",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide",
+   "hide"
+  ]
+ },
+ "fa_grid": [
+  0.0,
+  0.049999999999999996,
+  0.09999999999999999,
+  0.15,
+  0.19999999999999998,
+  0.24999999999999997,
+  0.3,
+  0.35,
+  0.39999999999999997,
+  0.44999999999999996,
+  0.49999999999999994,
+  0.5499999999999999,
+  0.6
+ ],
+ "measured_v1_policies": {
+  "hide": {
+   "acc": 1.0,
+   "tokens": 1177.612244897959
+  },
+  "show all": {
+   "acc": 1.0,
+   "tokens": 1181.8775851477712
+  },
+  "show approvals only": {
+   "acc": 1.0,
+   "tokens": 1258.35536823425
+  },
+  "show alarms only": {
+   "acc": 1.0,
+   "tokens": 1101.1344618114804
+  }
+ }
+}

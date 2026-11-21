@@ -1,0 +1,5 @@
+own grading, rho=1, w=0.5 (theory t2=0.5): t1=1.003±0.003  t2=0.499±0.002  w=0.500±0.000  T(vis)=1.502±0.003
+own grading, rho=1, learned w (theory t2->0, w->1): t1=1.000±0.004  t2=0.012±0.007  w=0.991±0.005  T(vis)=1.012±0.008
+team reward, blind, k2=1.5 (theory t2=0): t1=0.989±0.006  t2=0.012±0.005  w=0.500±0.000  T(vis)=1.989±0.006
+team reward, rho=1, w=0.5, k2=1.5 (theory t1=0.5, t2=0.408): t1=0.502±0.002  t2=0.407±0.001  w=0.500±0.000  T(vis)=0.910±0.002
+utility design x1/lam, rho=1, learned w, lam=.5 (theory T=1.414): t1=0.344±0.524  t2=1.076±0.531  w=0.237±0.377  T(vis)=1.421±0.007

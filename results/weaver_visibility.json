@@ -1,0 +1,23 @@
+{
+ "easy-item anchoring (f_right .45, f_wrong .15)": {
+  "share_helps": 0.7857142857142857,
+  "share_helps_when_v1_stronger": 1.0,
+  "share_helps_when_v1_weaker": 0.5714285714285714,
+  "mean_gain_pp": 3.5505336012496613,
+  "best_order_is_stronger_first": 0.0
+ },
+ "hard-item anchoring (f_right .45, f_wrong .35)": {
+  "share_helps": 0.5892857142857143,
+  "share_helps_when_v1_stronger": 1.0,
+  "share_helps_when_v1_weaker": 0.17857142857142858,
+  "mean_gain_pp": 1.1835112004165529,
+  "best_order_is_stronger_first": 0.0
+ },
+ "symmetric strong deference (.6/.6)": {
+  "share_helps": 0.5,
+  "share_helps_when_v1_stronger": 1.0,
+  "share_helps_when_v1_weaker": 0.0,
+  "mean_gain_pp": -3.568574007723718e-15,
+  "best_order_is_stronger_first": 1.0
+ }
+}

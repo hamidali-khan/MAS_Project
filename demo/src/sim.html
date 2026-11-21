@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification Game Simulator</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f5f1; --surface: #fcfcfb; --surface-2: #f1f0eb;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e7e6e0; --axis: #c3c2b7; --rule: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+  --good: #006300; --bad: #c0362f; --accent: #2a78d6;
+  --focus: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0f0f0e; --surface: #1a1a19; --surface-2: #232321;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --rule: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+    --good: #0ca30c; --bad: #e66767; --accent: #3987e5; --focus: #3987e5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0f0f0e; --surface: #1a1a19; --surface-2: #232321;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --rule: rgba(255,255,255,0.10);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+  --good: #0ca30c; --bad: #e66767; --accent: #3987e5; --focus: #3987e5;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--rule); background: var(--surface); }
+header.top .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 0; flex-wrap: wrap; }
+.brand h1 { font-size: 17px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.brand p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+.themebtn { border: 1px solid var(--rule); background: transparent; border-radius: 6px; padding: 3px 9px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+nav.tabs { display: flex; gap: 2px; margin-top: 10px; overflow-x: auto; width: 100%; }
+nav.tabs button { background: none; border: none; border-bottom: 2px solid transparent; padding: 9px 12px 8px; color: var(--ink-2); cursor: pointer; white-space: nowrap; font-size: 13.5px; }
+nav.tabs button .n { color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+nav.tabs button:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+main.wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding-top: 18px; padding-bottom: 40px; }
+@media (max-width: 920px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+aside.side { align-self: start; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 920px) { aside.side { position: static; } }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.examples { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.examples button { width: 100%; text-align: left; background: none; border: none; border-left: 2px solid transparent; padding: 6px 8px; border-radius: 0 6px 6px 0; cursor: pointer; }
+.examples button:hover { background: var(--surface-2); }
+.examples button[aria-pressed="true"] { border-left-color: var(--ink); background: var(--surface-2); }
+.examples .t { display: block; font-weight: 600; font-size: 13px; }
+.examples .d { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.35; margin-top: 1px; }
+.ctrl { margin: 0 0 12px; }
+.ctrl:last-child { margin-bottom: 0; }
+.ctrl .lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 4px; }
+.ctrl .lab output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.hint { color: var(--muted); font-size: 11.5px; margin-top: 2px; line-height: 1.3; }
+input[type=range] { width: 100%; accent-color: var(--ink); margin: 0; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { background: transparent; border: none; padding: 5px 4px; font-size: 12.5px; cursor: pointer; color: var(--ink-2); border-left: 1px solid var(--rule); }
+.seg button:first-child { border-left: none; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+.content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lead { margin: 0; color: var(--ink-2); max-width: 75ch; }
+.lead b { color: var(--ink); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.tile .l { color: var(--ink-2); font-size: 12px; }
+.tile .v { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; }
+.tile .s { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.tile .key { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; position: relative; top: -1px; }
+.chart-card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.chart-card .sub { margin: 2px 0 8px; color: var(--ink-2); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { display: block; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .axl { fill: var(--ink-2); font-size: 11.5px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.10); white-space: nowrap; z-index: 5; display: none; }
+.tip .h { color: var(--muted); margin-bottom: 3px; }
+.tip .r { display: flex; align-items: center; gap: 7px; }
+.tip .r b { font-variant-numeric: tabular-nums; min-width: 44px; }
+.tip .r i { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.flow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--surface); }
+@media (max-width: 1180px) { .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.step { padding: 10px 11px 11px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-height: 118px; }
+.step .no { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step .who { font-size: 12.5px; font-weight: 600; margin: 1px 0 4px; }
+.step .what { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; }
+.step .what b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.step.dim { opacity: 0.45; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; border: 1px solid var(--rule); }
+.pill.ok { color: var(--good); }
+.pill.no { color: var(--bad); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--rule); background: var(--surface); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.btn:disabled { opacity: 0.5; cursor: progress; }
+.status { color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.log { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.log th { text-align: right; color: var(--muted); font-weight: 500; padding: 4px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.log td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.log th:first-child, table.log td:first-child { text-align: left; }
+.scroll { overflow-x: auto; }
+.note { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; max-width: 80ch; }
+.note b { color: var(--ink); }
+footer { color: var(--muted); font-size: 12px; padding: 0 16px 28px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Verification game simulator</h1>
+      <p>Should the second AI reviewer see the first one's verdict? · Group 08 · the model of Sections 2–4 of the report</p>
+    </div>
+    <button class="themebtn" id="themeBtn" type="button">Dark mode</button>
+    <nav class="tabs" role="tablist" aria-label="Simulator sections">
+      <button role="tab" aria-selected="true" data-tab="play"><span class="n">1</span>One round in play</button>
+      <button role="tab" aria-selected="false" data-tab="eq"><span class="n">2</span>Equilibrium and the designer</button>
+      <button role="tab" aria-selected="false" data-tab="n"><span class="n">3</span>N checkers: panel or chain</button>
+      <button role="tab" aria-selected="false" data-tab="rl"><span class="n">4</span>Learning to rubber-stamp</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <!-- two-checker controls (tabs 1, 2) -->
+    <div id="side2" class="side-group">
+      <section class="card"><h2>Examples</h2><ul class="examples" id="ex2"></ul></section>
+      <section class="card"><h2>Designer</h2>
+        <div class="ctrl"><div class="lab"><span>Show checker 1's verdict, ρ</span><output id="o_rho"></output></div>
+          <input type="range" id="rho" min="0" max="1" step="0.01"><div class="hint">Probability that checker 2 sees it</div></div>
+        <div class="ctrl"><div class="lab"><span>Compute price, λ</span><output id="o_lam"></output></div>
+          <input type="range" id="lam" min="0.05" max="2" step="0.01"><div class="hint">How much the designer cares about compute vs errors</div></div>
+        <div class="ctrl"><div class="lab"><span>Grading</span><output id="o_alpha"></output></div>
+          <div class="seg" id="grade"><button type="button" data-v="own">Own verdict</button><button type="button" data-v="team">Team reward</button><button type="button" data-v="mix">Mixed</button></div>
+          <input type="range" id="alpha" min="0" max="1" step="0.01" style="margin-top:8px"><div class="hint">α = weight on a checker's own error; 1 − α on the pipeline's</div></div>
+      </section>
+      <section class="card"><h2>Checkers</h2>
+        <div class="ctrl"><label class="check"><input type="checkbox" id="bayes"> Checker 2 is perfectly rational</label>
+          <div class="hint">Uses the Bayesian weight τ1/(τ1+τ2) on the shown verdict</div></div>
+        <div class="ctrl" id="wrow"><div class="lab"><span>Anchoring of checker 2, w</span><output id="o_w"></output></div>
+          <input type="range" id="w" min="0" max="1" step="0.01"><div class="hint">Weight it puts on a shown verdict</div></div>
+        <div class="ctrl"><div class="lab"><span>Cost of checking, κ1</span><output id="o_k1"></output></div><input type="range" id="k1" min="0.25" max="3" step="0.05"></div>
+        <div class="ctrl"><div class="lab"><span>Cost of checking, κ2</span><output id="o_k2"></output></div><input type="range" id="k2" min="0.25" max="3" step="0.05"></div>
+        <div class="ctrl"><div class="lab"><span>Shared blind spot, c</span><output id="o_c"></output></div>
+          <input type="range" id="c" min="0" max="1" step="0.01"><div class="hint">Error both LLMs share; effort cannot remove it</div></div>
+      </section>
+    </div>
+
+    <!-- N-checker controls (tab 3) -->
+    <div id="sideN" class="side-group" hidden>
+      <section class="card"><h2>Examples</h2><ul class="examples" id="exN"></ul></section>
+      <section class="card"><h2>Designer</h2>
+        <div class="ctrl"><div class="lab"><span>Structure</span></div>
+          <div class="seg" id="struct"><button type="button" data-v="panel">Blind panel</button><button type="button" data-v="chain">Visible chain</button></div></div>
+        <div class="ctrl"><div class="lab"><span>Number of checkers, N</span><output id="o_N"></output></div><input type="range" id="N" min="2" max="6" step="1"></div>
+        <div class="ctrl"><div class="lab"><span>Own-verdict weight, α</span><output id="o_aN"></output></div>
+          <input type="range" id="aN" min="0" max="1" step="0.001"><div class="hint">0 = team reward, 1 = graded only on own verdict</div></div>
+        <div class="ctrl"><div class="lab"><span>Compute price, λ</span><output id="o_lamN"></output></div><input type="range" id="lamN" min="0.05" max="2" step="0.01"></div>
+      </section>
+      <section class="card"><h2>Checkers</h2>
+        <div class="ctrl"><div class="lab"><span>Costs</span></div>
+          <div class="seg" id="costs"><button type="button" data-v="equal">Equal</button><button type="button" data-v="spread">Rising</button></div>
+          <div class="hint" id="costHint">Rising: checker i costs 1 + 0.5(i − 1). The chain result is for equal costs.</div></div>
+        <div class="ctrl"><div class="lab"><span>Shared blind spot, c</span><output id="o_cN"></output></div><input type="range" id="cN" min="0" max="1" step="0.01"></div>
+      </section>
+    </div>
+
+    <!-- learning controls (tab 4) -->
+    <div id="sideRL" class="side-group" hidden>
+      <section class="card"><h2>Examples</h2><ul class="examples" id="exRL"></ul></section>
+      <section class="card"><h2>Training setup</h2>
+        <div class="ctrl"><div class="lab"><span>Reward</span></div>
+          <div class="seg" id="reward"><button type="button" data-v="own">Own verdict</button><button type="button" data-v="pipeline">Pipeline outcome</button></div>
+          <div class="hint">Own verdict: each checker is scored on its own answer and pays for compute. Pipeline: both share the final outcome, scaled by 1/λ.</div></div>
+        <div class="ctrl"><div class="lab"><span>Compute price, λ</span><output id="o_lamR"></output></div><input type="range" id="lamR" min="0.2" max="2" step="0.05"></div>
+        <div class="ctrl"><div class="lab"><span>Shared blind spot, c</span><output id="o_cR"></output></div><input type="range" id="cR" min="0" max="1" step="0.01"></div>
+        <div class="hint">The verdict is always shown (ρ = 1) and both checkers cost κ = 1. Checker 2 learns its effort and how much to trust the shown verdict.</div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ================= TAB 1: ONE ROUND IN PLAY ================= -->
+  <section class="content" id="tab-play">
+    <p class="lead">The designer commits to a disclosure rule. The checkers choose how hard to check, knowing the rule. Then items arrive one by one. Each round below is drawn from the model: the item's true quality, each checker's noisy reading, the coin that decides whether checker 2 sees checker 1's verdict, and the final output.</p>
+    <div class="tiles" id="tiles1"></div>
+    <div class="flow" id="flow"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="play1">Play one round</button>
+      <button class="btn" type="button" id="play100">Play 100 rounds</button>
+      <button class="btn" type="button" id="play1000">Play 1,000 rounds</button>
+      <button class="btn" type="button" id="reset1">Reset</button>
+      <span class="status" id="status1"></span>
+    </div>
+    <div class="grid2">
+      <div class="card chart-card"><h3>Pipeline error as rounds are played</h3><p class="sub">Running mean squared error of the final output against the model's prediction</p><div class="legend" id="lg1"></div><div class="chart" id="ch1"></div></div>
+      <div class="card chart-card"><h3>Last rounds</h3><p class="sub">Values are quality estimates; above 0 means pass, below 0 means flag</p>
+        <div class="scroll"><table class="log"><thead><tr><th>Round</th><th>True</th><th>Checker 1</th><th>Shown</th><th>Checker 2</th><th>Output</th><th>Verdict</th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: EQUILIBRIUM AND THE DESIGNER ================= -->
+  <section class="content" id="tab-eq" hidden>
+    <p class="lead">For every disclosure level the two checkers settle on a Nash equilibrium: neither can lower its own loss by changing its effort alone. The designer moves first and picks the disclosure level whose equilibrium is best for it (a Stackelberg equilibrium). The benchmark is the <b>first best</b>, the efforts a single planner would choose.</p>
+    <div class="tiles" id="tiles2"></div>
+    <div class="grid2">
+      <div class="card chart-card"><h3>Equilibrium effort as more verdicts are shown</h3><p class="sub">The shown verdict is a public good: checker 2 gets part of the answer for free</p><div class="legend" id="lg2a"></div><div class="chart" id="ch2a"></div></div>
+      <div class="card chart-card"><h3>The designer's loss</h3><p class="sub">Pipeline error + λ × compute, at the checkers' equilibrium</p><div class="legend" id="lg2b"></div><div class="chart" id="ch2b"></div></div>
+    </div>
+    <div class="card chart-card"><h3>How the checkers reach the equilibrium</h3><p class="sub" id="sub2c">Gradient play from a deliberately bad start; dashed lines are the equilibrium</p><div class="legend" id="lg2c"></div><div class="chart" id="ch2c"></div><p class="note" id="note2c"></p></div>
+  </section>
+
+  <!-- ================= TAB 3: N CHECKERS ================= -->
+  <section class="content" id="tab-n" hidden>
+    <p class="lead">With N checkers the designer chooses a structure. In a <b>blind panel</b> they check in parallel and the designer pools their reports (a simultaneous game, Nash equilibrium). In a <b>visible chain</b> each checker sees the report before it and the last report is the output (a sequential game, solved by backward induction).</p>
+    <div class="tiles" id="tiles3"></div>
+    <div class="grid2">
+      <div class="card chart-card"><h3>Who checks how much</h3><p class="sub" id="sub3a">Equilibrium effort of each checker; dots show what independent learners reach</p><div class="legend" id="lg3a"></div><div class="chart" id="ch3a"></div></div>
+      <div class="card chart-card"><h3>Does adding checkers add checking?</h3><p class="sub">Total equilibrium checking against the number of checkers, at the current grading and costs</p><div class="legend" id="lg3b"></div><div class="chart" id="ch3b"></div></div>
+    </div>
+    <div class="card chart-card">
+      <h3>Train the checkers with multi-agent reinforcement learning</h3>
+      <p class="sub">Each checker is an independent learner (REINFORCE). It sees only its own sampled rewards, never the model or the others' rewards.</p>
+      <div class="btnrow" style="margin-bottom:8px"><button class="btn primary" type="button" id="trainN">Train</button><span class="status" id="status3"></span></div>
+      <div class="legend" id="lg3c"></div><div class="chart" id="ch3c"></div><p class="note" id="note3"></p>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: LEARNING TO RUBBER-STAMP ================= -->
+  <section class="content" id="tab-rl" hidden>
+    <p class="lead">What happens if verifier models are trained the way LLM judges usually are: scored on their own verdict and charged for compute, with the earlier verdict always visible? Here checker 2 learns two things at once, how hard to check and how much to trust the shown verdict.</p>
+    <div class="tiles" id="tiles4"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="trainR">Train</button><span class="status" id="status4"></span></div>
+    <div class="grid2">
+      <div class="card chart-card"><h3>Learned effort</h3><p class="sub">Policy means over training updates</p><div class="legend" id="lg4a"></div><div class="chart" id="ch4a"></div></div>
+      <div class="card chart-card"><h3>Learned trust in the shown verdict</h3><p class="sub">Weight w that checker 2 puts on checker 1's verdict</p><div class="chart" id="ch4b"></div></div>
+    </div>
+    <p class="note" id="note4"></p>
+  </section>
+</main>
+<footer class="wrap">Model and notation follow the Deliverable 1 report (Group 08). Every number on this page is computed live in your browser from the model; random draws use fixed seeds, so an example gives the same result each time.</footer>
+
+<script>/*ENGINE*/</script>
+<script>
+(() => {
+"use strict";
+const E = Engine;
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COLORS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+const col = i => css(COLORS[i % COLORS.length]);
+const fx = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? (0).toFixed(d) : x.toFixed(d));
+const sg = (x, d = 2) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+const pct = x => (100 * x).toFixed(0) + '%';
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ---------------------------------------------------------------- charts
+function niceTicks(min, max, n = 5) {
+  const span = max - min || 1, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)), e = raw / mag;
+  const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, out = [];
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function legend(host, items) {
+  host.textContent = '';
+  for (const it of items) {
+    const s = el('span'), k = sv('svg', { width: 18, height: 10 });
+    if (it.kind === 'dot') k.appendChild(sv('circle', { cx: 9, cy: 5, r: 4, fill: it.color }));
+    else if (it.kind === 'bar') k.appendChild(sv('rect', { x: 3, y: 1, width: 12, height: 8, rx: 2, fill: it.color }));
+    else k.appendChild(sv('line', { x1: 1, y1: 5, x2: 17, y2: 5, stroke: it.color, 'stroke-width': 2, 'stroke-dasharray': it.dash ? '4 3' : null, 'stroke-linecap': 'round' }));
+    s.appendChild(k); s.appendChild(document.createTextNode(it.name)); host.appendChild(s);
+  }
+}
+function lineChart(host, cfg) {
+  const W = Math.max(320, Math.round(host.clientWidth || 640)), H = cfg.height || 250, m = { l: 48, r: 16, t: 10, b: 38 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const X = v => m.l + ((v - cfg.x.min) / (cfg.x.max - cfg.x.min)) * pw;
+  const Y = v => m.t + ph - ((v - cfg.y.min) / (cfg.y.max - cfg.y.min)) * ph;
+  host.textContent = '';
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.aria || '' });
+  const grid = css('--grid'), axis = css('--axis'), ink2 = css('--ink-2');
+  for (const t of niceTicks(cfg.y.min, cfg.y.max, cfg.y.ticks || 4)) {
+    svg.appendChild(sv('line', { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: t === cfg.y.min ? axis : grid, 'stroke-width': 1 }));
+    const tx = sv('text', { x: m.l - 8, y: Y(t) + 3.5, 'text-anchor': 'end' }); tx.textContent = (cfg.y.fmt || (v => +v.toFixed(3)))(t); svg.appendChild(tx);
+  }
+  for (const t of niceTicks(cfg.x.min, cfg.x.max, cfg.x.ticks || 5)) {
+    svg.appendChild(sv('line', { x1: X(t), x2: X(t), y1: m.t + ph, y2: m.t + ph + 4, stroke: axis }));
+    const tx = sv('text', { x: X(t), y: m.t + ph + 16, 'text-anchor': 'middle' }); tx.textContent = (cfg.x.fmt || (v => +v.toFixed(3)))(t); svg.appendChild(tx);
+  }
+  const xl = sv('text', { x: m.l + pw / 2, y: H - 4, 'text-anchor': 'middle', class: 'axl' }); xl.textContent = cfg.x.label; svg.appendChild(xl);
+  const yl = sv('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 12 ${m.t + ph / 2})` }); yl.textContent = cfg.y.label; svg.appendChild(yl);
+  const clipId = 'c' + Math.random().toString(36).slice(2);
+  const defs = sv('defs'), cp = sv('clipPath', { id: clipId }); cp.appendChild(sv('rect', { x: m.l, y: m.t - 6, width: pw, height: ph + 12 })); defs.appendChild(cp); svg.appendChild(defs);
+  const g = sv('g', { 'clip-path': `url(#${clipId})` }); svg.appendChild(g);
+  for (const r of cfg.refs || []) g.appendChild(sv('line', { x1: X(r.x0 ?? cfg.x.min), x2: X(r.x1 ?? cfg.x.max), y1: Y(r.y), y2: Y(r.y), stroke: r.color || ink2, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+  if (cfg.vline) {
+    g.appendChild(sv('line', { x1: X(cfg.vline.x), x2: X(cfg.vline.x), y1: m.t, y2: m.t + ph, stroke: ink2, 'stroke-width': 1 }));
+    const right = X(cfg.vline.x) > m.l + pw * 0.8;
+    const t = sv('text', { x: X(cfg.vline.x) + (right ? -5 : 5), y: m.t + 11, 'text-anchor': right ? 'end' : 'start' }); t.textContent = cfg.vline.label; svg.appendChild(t);
+  }
+  for (const s of cfg.series) {
+    if (!s.pts.length) continue;
+    const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(Math.max(cfg.y.min - 1, Math.min(cfg.y.max + 1, p[1]))).toFixed(1)).join(' ');
+    g.appendChild(sv('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash ? '5 4' : null }));
+  }
+  const surf = css('--surface');
+  for (const p of cfg.points || []) {
+    g.appendChild(sv('circle', { cx: X(p.x), cy: Y(p.y), r: 6, fill: surf }));
+    g.appendChild(sv('circle', { cx: X(p.x), cy: Y(p.y), r: 4.5, fill: p.color }));
+    if (p.label) { const t = sv('text', { x: X(p.x) + (p.dx ?? 8), y: Y(p.y) + (p.dy ?? -8), 'text-anchor': p.anchor || 'start', class: 'axl' }); t.textContent = p.label; svg.appendChild(t); }
+  }
+  // hover: crosshair snapped to the nearest x, one tooltip listing every series
+  const hair = sv('line', { y1: m.t, y2: m.t + ph, stroke: ink2, 'stroke-width': 1, visibility: 'hidden' }); svg.appendChild(hair);
+  const dots = cfg.series.filter(s => !s.noTip).map(s => { const c = sv('circle', { r: 4, fill: s.color, stroke: surf, 'stroke-width': 2, visibility: 'hidden' }); svg.appendChild(c); return c; });
+  const hit = sv('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }); svg.appendChild(hit);
+  host.appendChild(svg);
+  const tip = el('div', { class: 'tip' }); host.appendChild(tip);
+  const tipSeries = cfg.series.filter(s => !s.noTip);
+  function nearest(pts, xv) { let best = null, bd = Infinity; for (const p of pts) { const d = Math.abs(p[0] - xv); if (d < bd) { bd = d; best = p; } } return best; }
+  hit.addEventListener('pointermove', ev => {
+    const r = svg.getBoundingClientRect(), sx = ((ev.clientX - r.left) / r.width) * W;
+    const xv = cfg.x.min + ((sx - m.l) / pw) * (cfg.x.max - cfg.x.min);
+    const ref = tipSeries.find(s => s.pts.length); if (!ref) return;
+    const p0 = nearest(ref.pts, xv); hair.setAttribute('x1', X(p0[0])); hair.setAttribute('x2', X(p0[0])); hair.setAttribute('visibility', 'visible');
+    tip.textContent = ''; tip.appendChild(el('div', { class: 'h' }, cfg.x.label + ' ' + (cfg.x.tipFmt || (v => +v.toFixed(3)))(p0[0])));
+    tipSeries.forEach((s, i) => {
+      const p = nearest(s.pts, p0[0]); if (!p) { dots[i].setAttribute('visibility', 'hidden'); return; }
+      dots[i].setAttribute('cx', X(p[0])); dots[i].setAttribute('cy', Y(p[1])); dots[i].setAttribute('visibility', 'visible');
+      const row = el('div', { class: 'r' }), k = el('i'); k.style.background = s.color;
+      row.appendChild(k); row.appendChild(el('b', {}, (cfg.y.tipFmt || (v => v.toFixed(3)))(p[1]))); row.appendChild(document.createTextNode(s.name)); tip.appendChild(row);
+    });
+    tip.style.display = 'block';
+    const hr = host.getBoundingClientRect(), tx = ev.clientX - hr.left + 14, tw = tip.offsetWidth;
+    tip.style.left = (tx + tw > hr.width ? ev.clientX - hr.left - tw - 14 : tx) + 'px';
+    tip.style.top = Math.max(0, ev.clientY - hr.top - 20) + 'px';
+  });
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+}
+function barChart(host, cfg) {
+  const W = Math.max(320, Math.round(host.clientWidth || 640)), H = cfg.height || 250, m = { l: 48, r: 16, t: 14, b: 38 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const n = cfg.bars.length, band = pw / n, bw = Math.min(24, band * 0.5);
+  const Y = v => m.t + ph - (v / cfg.yMax) * ph;
+  host.textContent = '';
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': cfg.aria || '' });
+  const grid = css('--grid'), axis = css('--axis'), ink = css('--ink'), surf = css('--surface');
+  for (const t of niceTicks(0, cfg.yMax, 4)) {
+    svg.appendChild(sv('line', { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: t === 0 ? axis : grid }));
+    const tx = sv('text', { x: m.l - 8, y: Y(t) + 3.5, 'text-anchor': 'end' }); tx.textContent = +t.toFixed(3); svg.appendChild(tx);
+  }
+  const yl = sv('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 12 ${m.t + ph / 2})` }); yl.textContent = cfg.yLabel; svg.appendChild(yl);
+  const tip = el('div', { class: 'tip' });
+  cfg.bars.forEach((b, i) => {
+    const cx = m.l + band * (i + 0.5), h = Math.max(0, Y(0) - Y(Math.min(b.value, cfg.yMax))), x = cx - bw / 2, y = Y(0) - h, r = Math.min(4, h);
+    const g = sv('g', { tabindex: 0 });
+    if (h > 0.5) g.appendChild(sv('path', { d: `M${x} ${Y(0)} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + bw - r} Q${x + bw} ${y} ${x + bw} ${y + r} V${Y(0)} Z`, fill: b.color }));
+    if (b.learned != null) {
+      g.appendChild(sv('circle', { cx: cx + bw / 2 + 9, cy: Y(Math.min(b.learned, cfg.yMax)), r: 6, fill: surf }));
+      g.appendChild(sv('circle', { cx: cx + bw / 2 + 9, cy: Y(Math.min(b.learned, cfg.yMax)), r: 4.5, fill: ink }));
+    }
+    const lab = sv('text', { x: cx, y: Y(0) + 16, 'text-anchor': 'middle' }); lab.textContent = b.label; g.appendChild(lab);
+    const val = sv('text', { x: cx, y: y - 6, 'text-anchor': 'middle', class: 'axl' }); val.textContent = fx(b.value); g.appendChild(val);
+    g.appendChild(sv('rect', { x: cx - band / 2, y: m.t, width: band, height: ph + 20, fill: 'transparent' }));
+    const show = ev => {
+      tip.textContent = ''; tip.appendChild(el('div', { class: 'h' }, b.label));
+      const r1 = el('div', { class: 'r' }), k = el('i'); k.style.background = b.color; r1.appendChild(k); r1.appendChild(el('b', {}, fx(b.value, 3))); r1.appendChild(document.createTextNode('equilibrium effort')); tip.appendChild(r1);
+      if (b.learned != null) { const r2 = el('div', { class: 'r' }), k2 = el('i'); k2.style.background = ink; r2.appendChild(k2); r2.appendChild(el('b', {}, fx(b.learned, 3))); r2.appendChild(document.createTextNode('learned by RL')); tip.appendChild(r2); }
+      tip.style.display = 'block';
+      const hr = host.getBoundingClientRect(), sr = svg.getBoundingClientRect(), px = ((cx + band / 2) / W) * sr.width;
+      tip.style.left = Math.min(px, hr.width - tip.offsetWidth) + 'px'; tip.style.top = ((y / H) * sr.height - 10) + 'px';
+    };
+    g.addEventListener('pointermove', show); g.addEventListener('focus', show);
+    g.addEventListener('pointerleave', () => (tip.style.display = 'none')); g.addEventListener('blur', () => (tip.style.display = 'none'));
+    svg.appendChild(g);
+  });
+  host.appendChild(svg); host.appendChild(tip);
+}
+function tiles(host, list) {
+  host.textContent = '';
+  for (const t of list) {
+    const d = el('div', { class: 'tile' }), l = el('div', { class: 'l' });
+    if (t.color) { const k = el('span', { class: 'key' }); k.style.background = t.color; l.appendChild(k); }
+    l.appendChild(document.createTextNode(t.label)); d.appendChild(l);
+    d.appendChild(el('div', { class: 'v' }, t.value));
+    if (t.sub) d.appendChild(el('div', { class: 's' }, t.sub));
+    host.appendChild(d);
+  }
+}
+function examples(host, list, onPick) {
+  host.textContent = '';
+  list.forEach((ex, i) => {
+    const li = el('li'), b = el('button', { type: 'button', 'aria-pressed': 'false' });
+    b.appendChild(el('span', { class: 't' }, ex.title)); b.appendChild(el('span', { class: 'd' }, ex.desc));
+    b.addEventListener('click', () => { host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); onPick(ex); });
+    li.appendChild(b); host.appendChild(li);
+  });
+}
+const clearPressed = host => host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+function seg(host, value, onPick) {
+  host.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === value));
+    b.onclick = () => { if (!b.disabled) onPick(b.dataset.v); };
+  });
+}
+
+// ================================================================ TWO CHECKERS (tabs 1, 2)
+const S2 = { rho: 0.6, w: 0.5, bayes: false, k1: 1, k2: 1, c: 0.3, grade: 'own', alpha: 1, lam: 0.5 };
+const EX2 = [
+  { title: 'Blind second check', desc: 'Checker 2 never sees the first verdict; the designer pools two independent checks.', s: { rho: 0, w: 0.5, bayes: false, grade: 'own', k1: 1, k2: 1, c: 0.3, lam: 0.5 } },
+  { title: 'Verify stage that sees the finding', desc: 'As in AI code review: checker 2 always sees the verdict and leans on it by half.', s: { rho: 1, w: 0.5, bayes: false, grade: 'own', k1: 1, k2: 1, c: 0.3, lam: 0.5 } },
+  { title: 'Perfectly rational checker 2', desc: 'Same costs, verdict always shown: a rational checker 2 stops checking altogether.', s: { rho: 1, bayes: true, grade: 'own', k1: 1, k2: 1, c: 0.3, lam: 0.5 } },
+  { title: 'Team reward, costlier checker 2', desc: 'Blind, checker 2 does nothing (a lazy agent). Raise ρ: seeing the verdict makes it work.', s: { rho: 0, w: 0.5, bayes: false, grade: 'team', k1: 1, k2: 1.5, c: 0.3, lam: 0.5 } },
+  { title: 'The designer shows part of the time', desc: 'Rational checker 2, λ = 0.5: the best disclosure is partial and reaches the first best.', s: { rho: 0.9, bayes: true, grade: 'own', k1: 1, k2: 1, c: 0.3, lam: 0.5 }, tab: 'eq' },
+];
+const p2 = () => ({ rho: S2.rho, w: S2.w, bayes: S2.bayes, k1: S2.k1, k2: S2.k2, c: S2.c, a1: S2.alpha, a2: S2.alpha, lam: S2.lam });
+let eq2 = null, game = null;
+function syncSide2() {
+  for (const k of ['rho', 'w', 'k1', 'k2', 'c', 'lam']) { $(k).value = S2[k]; $('o_' + k).textContent = S2[k].toFixed(2); }
+  S2.alpha = S2.grade === 'own' ? 1 : S2.grade === 'team' ? 0 : S2.alpha;
+  $('alpha').value = S2.alpha; $('alpha').hidden = S2.grade !== 'mix';
+  $('o_alpha').textContent = 'α = ' + S2.alpha.toFixed(2);
+  $('bayes').checked = S2.bayes; $('wrow').style.opacity = S2.bayes ? 0.45 : 1; $('w').disabled = S2.bayes;
+  seg($('grade'), S2.grade, v => { S2.grade = v; if (v === 'mix' && (S2.alpha === 0 || S2.alpha === 1)) S2.alpha = 0.5; clearPressed($('ex2')); refresh2(); });
+}
+for (const k of ['rho', 'w', 'k1', 'k2', 'c', 'lam']) $(k).addEventListener('input', () => { S2[k] = +$(k).value; clearPressed($('ex2')); refresh2(); });
+$('alpha').addEventListener('input', () => { S2.alpha = +$('alpha').value; clearPressed($('ex2')); refresh2(); });
+$('bayes').addEventListener('change', () => { S2.bayes = $('bayes').checked; clearPressed($('ex2')); refresh2(); });
+
+function resetGame() {
+  const r = E.rng(2026), g = E.gaussFactory(r);
+  game = { r, g, n: 0, se: 0, correct: 0, shown: 0, hist: [], log: [], last: null };
+}
+function refresh2() {
+  syncSide2();
+  eq2 = E.summary2(p2());
+  resetGame();
+  renderPlay(); renderEq();
+}
+function wNow() { return S2.bayes ? eq2.t1 / (eq2.t1 + eq2.t2) : S2.w; }
+
+function renderTiles1() {
+  const blindNote = Math.abs(eq2.t2blind - eq2.t2) < 5e-4 ? 'same as with a blind checker 2' : `${fx(eq2.t2blind)} if it never saw the verdict`;
+  tiles($('tiles1'), [
+    { label: 'Checker 1 effort, τ1', value: fx(eq2.t1), sub: 'equilibrium', color: col(0) },
+    { label: 'Checker 2 effort, τ2', value: fx(eq2.t2), sub: blindNote, color: col(1) },
+    { label: 'Pipeline error (model)', value: fx(eq2.pipe, 3), sub: game.n ? `measured ${fx(game.se / game.n, 3)} over ${game.n.toLocaleString()} rounds` : 'mean squared error' },
+    { label: 'Correct final verdicts', value: game.n ? pct(game.correct / game.n) : '–', sub: game.n ? `${game.correct.toLocaleString()} of ${game.n.toLocaleString()} rounds` : 'play some rounds' },
+  ]);
+}
+function stepCard(no, who, html, dim) {
+  const d = el('div', { class: 'step' + (dim ? ' dim' : '') });
+  d.appendChild(el('div', { class: 'no' }, no)); d.appendChild(el('div', { class: 'who' }, who));
+  const w = el('div', { class: 'what' }); w.innerHTML = html; d.appendChild(w); return d;
+}
+const verdict = x => (x > 0 ? 'pass' : 'flag');
+function renderFlow() {
+  const f = $('flow'); f.textContent = '';
+  const e = game.last, w = wNow();
+  f.appendChild(stepCard('Step 1', 'Designer commits', `Show checker 1's verdict with probability <b>ρ = ${S2.rho.toFixed(2)}</b>`));
+  f.appendChild(stepCard('Step 2', 'Checkers choose effort', `Equilibrium: <b>τ1 = ${fx(eq2.t1)}</b>, <b>τ2 = ${fx(eq2.t2)}</b>${S2.bayes ? '' : `; anchoring w = ${S2.w.toFixed(2)}`}`));
+  if (!e) {
+    f.appendChild(stepCard('Step 3', 'An item arrives', 'Press <b>Play one round</b> to draw an item', true));
+    f.appendChild(stepCard('Step 4', 'Checker 1 reads it', '–', true));
+    f.appendChild(stepCard('Step 5', 'Coin: shown or blind?', '–', true));
+    f.appendChild(stepCard('Step 6', 'Checker 2 reports', '–', true));
+    f.appendChild(stepCard('Step 7', 'Pipeline output', '–', true));
+    return;
+  }
+  f.appendChild(stepCard('Step 3', `Item ${game.n.toLocaleString()} arrives`, `True quality <b>${sg(e.Y)}</b>: it should <b>${verdict(e.Y)}</b>. Shared blind spot this time: ${sg(e.u)}`));
+  f.appendChild(stepCard('Step 4', 'Checker 1 reads it', `Reading <b>${sg(e.m1)}</b>, so its verdict is <b>${verdict(e.m1)}</b>`));
+  f.appendChild(stepCard('Step 5', 'Coin: shown or blind?', `Coin ${e.coin.toFixed(2)} ${e.shown ? '<' : '≥'} ρ = ${S2.rho.toFixed(2)}: checker 2 <b>${e.shown ? 'sees' : 'does not see'}</b> the verdict`));
+  f.appendChild(stepCard('Step 6', 'Checker 2 reports', e.shown
+    ? `Own reading ${sg(e.X2)}; reports ${(1 - e.w).toFixed(2)}×(${sg(e.X2)}) + ${e.w.toFixed(2)}×(${sg(e.m1)}) = <b>${sg(e.m2)}</b>`
+    : `Own reading <b>${sg(e.X2)}</b> (${verdict(e.X2)}); the designer pools both reports by their precision`));
+  f.appendChild(stepCard('Step 7', 'Pipeline output', `<b>${sg(e.out)}</b> → ${verdict(e.out)} <span class="pill ${e.correct ? 'ok' : 'no'}">${e.correct ? 'correct' : 'wrong'}</span><br>Error ${sg(e.err)}`));
+}
+function renderLog() {
+  const b = $('logBody'); b.textContent = '';
+  for (const r of game.log.slice(-10).reverse()) {
+    const tr = el('tr');
+    [r.i.toLocaleString(), sg(r.e.Y), sg(r.e.m1), r.e.shown ? 'yes' : 'no', sg(r.e.m2), sg(r.e.out)].forEach(v => tr.appendChild(el('td', {}, v)));
+    const td = el('td'); td.appendChild(el('span', { class: 'pill ' + (r.e.correct ? 'ok' : 'no') }, r.e.correct ? 'correct' : 'wrong')); tr.appendChild(td);
+    b.appendChild(tr);
+  }
+  if (!game.log.length) { const tr = el('tr'), td = el('td', { colspan: 7 }, 'No rounds played yet.'); td.style.textAlign = 'left'; td.style.color = css('--muted'); tr.appendChild(td); b.appendChild(tr); }
+}
+function renderRunChart() {
+  const pts = game.hist, n = Math.max(10, game.n);
+  const ymax = Math.max(eq2.pipe * 1.8, ...pts.map(p => p[1]).slice(Math.min(5, pts.length)), 0.5);
+  legend($('lg1'), [{ name: 'Measured (running mean)', color: col(0) }, { name: 'Model prediction', color: css('--ink-2'), dash: true }]);
+  lineChart($('ch1'), {
+    x: { min: 0, max: n, label: 'Rounds played', fmt: v => v.toLocaleString(), tipFmt: v => v.toLocaleString() },
+    y: { min: 0, max: +ymax.toFixed(2), label: 'Mean squared error', fmt: v => v.toFixed(2) },
+    series: [{ name: 'measured', color: col(0), pts }], refs: [{ y: eq2.pipe }], height: 230, aria: 'Running pipeline error against the model prediction',
+  });
+}
+function renderPlay() { renderTiles1(); renderFlow(); renderLog(); renderRunChart(); $('status1').textContent = game.n ? `${game.shown.toLocaleString()} of ${game.n.toLocaleString()} rounds shown` : ''; }
+function play(k) {
+  for (let i = 0; i < k; i++) {
+    const e = E.playRound(p2(), eq2.t1, eq2.t2, game.r, game.g);
+    game.n++; game.se += e.err * e.err; game.correct += e.correct; game.shown += e.shown; game.last = e;
+    game.log.push({ i: game.n, e }); if (game.log.length > 50) game.log.shift();
+    if (game.n <= 50 || game.n % Math.ceil(game.n / 400) === 0) game.hist.push([game.n, game.se / game.n]);
+  }
+  renderPlay();
+}
+$('play1').onclick = () => play(1); $('play100').onclick = () => play(100); $('play1000').onclick = () => play(1000);
+$('reset1').onclick = () => { resetGame(); renderPlay(); };
+
+function renderEq() {
+  const p = p2(), d = E.designerCurve(p, 51), best = d.best;
+  const atRho = d.curve.reduce((b, r) => (Math.abs(r.rho - S2.rho) < Math.abs(b.rho - S2.rho) ? r : b), d.curve[0]);
+  tiles($('tiles2'), [
+    { label: "Designer's best disclosure, ρ*", value: best.rho.toFixed(2), sub: best.rho < 0.005 ? 'hide the verdict' : best.rho > 0.995 ? 'always show it' : 'show it part of the time' },
+    { label: 'Designer\'s loss at ρ*', value: fx(best.W, 3), sub: `at your ρ = ${S2.rho.toFixed(2)}: ${fx(eq2.W, 3)}` },
+    { label: 'First best', value: fx(eq2.Wfb, 3), sub: 'a planner choosing all efforts' },
+    { label: 'Price of anarchy at ρ*', value: (best.W / eq2.Wfb).toFixed(3), sub: Math.abs(best.W / eq2.Wfb - 1) < 1e-3 ? 'disclosure alone reaches the first best' : 'above 1: short of the first best' },
+  ]);
+  legend($('lg2a'), [{ name: 'Checker 1', color: col(0) }, { name: 'Checker 2', color: col(1) }]);
+  const ymaxA = Math.max(1.2, ...d.curve.map(r => Math.max(r.t1, r.t2))) * 1.08;
+  lineChart($('ch2a'), {
+    x: { min: 0, max: 1, label: 'Disclosure, ρ', fmt: v => v.toFixed(1), tipFmt: v => v.toFixed(2) },
+    y: { min: 0, max: +ymaxA.toFixed(1), label: 'Equilibrium effort', fmt: v => v.toFixed(1) },
+    series: [{ name: 'Checker 1', color: col(0), pts: d.curve.map(r => [r.rho, r.t1]) }, { name: 'Checker 2', color: col(1), pts: d.curve.map(r => [r.rho, r.t2]) }],
+    vline: { x: S2.rho, label: 'your ρ' }, height: 240, aria: 'Equilibrium efforts against disclosure',
+  });
+  legend($('lg2b'), [{ name: "Designer's loss", color: col(0) }, { name: 'First best', color: css('--ink-2'), dash: true }, { name: 'Best disclosure ρ*', color: css('--ink'), kind: 'dot' }]);
+  const Ws = d.curve.map(r => r.W), lo = Math.min(eq2.Wfb, ...Ws), hi = Math.max(...Ws), pad = (hi - lo) * 0.15 + 0.02;
+  lineChart($('ch2b'), {
+    x: { min: 0, max: 1, label: 'Disclosure, ρ', fmt: v => v.toFixed(1), tipFmt: v => v.toFixed(2) },
+    y: { min: +(Math.max(0, lo - pad)).toFixed(2), max: +(hi + pad).toFixed(2), label: 'Loss', fmt: v => v.toFixed(2) },
+    series: [{ name: "Designer's loss", color: col(0), pts: d.curve.map(r => [r.rho, r.W]) }],
+    refs: [{ y: eq2.Wfb }], points: [{ x: best.rho, y: best.W, color: css('--ink'), label: 'ρ* = ' + best.rho.toFixed(2), anchor: best.rho > 0.7 ? 'end' : 'start', dx: best.rho > 0.7 ? -8 : 8 }],
+    vline: { x: S2.rho, label: 'your ρ' }, height: 240, aria: "Designer's loss against disclosure",
+  });
+  // learning dynamics: gradient play from a bad start, with the best-response count
+  const path = E.gradientPlay(p, [0.25, 2.5], 160, 0.12), br = E.equilibrium2(p, [0.25, 2.5]);
+  const brIts = Math.max(1, Math.round((br.path.length - 1) / 2));
+  legend($('lg2c'), [{ name: 'Checker 1', color: col(0) }, { name: 'Checker 2', color: col(1) }, { name: 'Equilibrium', color: css('--ink-2'), dash: true }]);
+  const ymaxC = Math.max(2.6, ...path.map(q => Math.max(q[0], q[1]))) * 1.05;
+  lineChart($('ch2c'), {
+    x: { min: 0, max: 160, label: 'Gradient-play step', fmt: v => v.toFixed(0), tipFmt: v => v.toFixed(0) },
+    y: { min: 0, max: +ymaxC.toFixed(1), label: 'Effort', fmt: v => v.toFixed(1) },
+    series: [{ name: 'Checker 1', color: col(0), pts: path.map((q, i) => [i, q[0]]) }, { name: 'Checker 2', color: col(1), pts: path.map((q, i) => [i, q[1]]) }],
+    refs: [{ y: eq2.t1, color: col(0) }, { y: eq2.t2, color: col(1) }], height: 220, aria: 'Gradient play converging to the equilibrium',
+  });
+  const end = path[path.length - 1];
+  $('note2c').innerHTML = `Each checker repeatedly takes a small step that lowers its own loss. After 160 steps the efforts are <b>${fx(end[0], 3)}</b> and <b>${fx(end[1], 3)}</b>, against the equilibrium <b>${fx(eq2.t1, 3)}</b> and <b>${fx(eq2.t2, 3)}</b>. Best-response dynamics, where each checker in turn jumps to its best effort, get there in ${brIts} round${brIts > 1 ? 's' : ''}.`;
+}
+
+// ================================================================ N CHECKERS (tab 3)
+const SN = { struct: 'panel', N: 5, aN: 0, lamN: 0.5, costs: 'equal', cN: 0.3 };
+const EXN = [
+  { title: 'Five checkers on a team reward', desc: 'Blind panel. Each gives back one unit of effort for every unit the others add; the total is one checker’s worth.', s: { struct: 'panel', N: 5, aN: 0, costs: 'equal', lamN: 0.5, cN: 0.3 } },
+  { title: 'Five checkers graded on their own verdicts', desc: 'Blind panel. Nobody relies on anyone: every checker repeats the full work.', s: { struct: 'panel', N: 5, aN: 1, costs: 'equal', lamN: 0.5, cN: 0.3 } },
+  { title: 'Five-stage visible review chain', desc: 'Each stage expects the last to top up. Only the first and the last do any work.', s: { struct: 'chain', N: 5, aN: 0.25, costs: 'equal', lamN: 0.5, cN: 0.3 } },
+  { title: 'The designer sets a small private stake', desc: 'A 4% own-verdict weight makes a panel of five buy exactly the first-best checking.', s: { struct: 'panel', N: 5, aN: 0.042, costs: 'equal', lamN: 0.5, cN: 0.3 } },
+  { title: 'Rising costs, team reward', desc: 'Only the cheapest checker works; the others free-ride completely.', s: { struct: 'panel', N: 3, aN: 0, costs: 'spread', lamN: 0.5, cN: 0.3 } },
+];
+let learnedN = null, trainingN = null, histN = null;
+const kappaN = (N = SN.N) => Array.from({ length: N }, (_, i) => (SN.costs === 'spread' && SN.struct === 'panel' ? 1 + 0.5 * i : 1));
+const tieN = () => SN.struct === 'panel' && SN.aN === 0 && SN.costs === 'equal';
+function eqN(N = SN.N, struct = SN.struct) {
+  const a = Array(N).fill(SN.aN), k = kappaN(N);
+  if (struct === 'panel' && SN.aN === 0 && SN.costs === 'equal') return Array(N).fill(1 / N);   // any split of the total 1 is an equilibrium; show the symmetric one
+  return struct === 'chain' ? E.chainEquilibrium(a, 1) : E.panelEquilibrium(a, k);
+}
+function syncSideN() {
+  $('N').value = SN.N; $('o_N').textContent = SN.N;
+  $('aN').value = SN.aN; $('o_aN').textContent = SN.aN.toFixed(SN.aN > 0 && SN.aN < 0.1 ? 3 : 2);
+  $('lamN').value = SN.lamN; $('o_lamN').textContent = SN.lamN.toFixed(2);
+  $('cN').value = SN.cN; $('o_cN').textContent = SN.cN.toFixed(2);
+  seg($('struct'), SN.struct, v => { SN.struct = v; clearPressed($('exN')); refreshN(); });
+  seg($('costs'), SN.struct === 'chain' ? 'equal' : SN.costs, v => { SN.costs = v; clearPressed($('exN')); refreshN(); });
+  $('costs').querySelector('[data-v="spread"]').disabled = SN.struct === 'chain';
+}
+for (const k of ['N', 'aN', 'lamN', 'cN']) $(k).addEventListener('input', () => { SN[k] = +$(k).value; clearPressed($('exN')); refreshN(); });
+function refreshN() {
+  if (trainingN) { cancelAnimationFrame(trainingN.raf); trainingN = null; $('trainN').disabled = false; }
+  learnedN = null; histN = null; syncSideN(); renderN(); renderTrainN(null);
+}
+function renderN() {
+  const t = eqN(), k = kappaN(), T = t.reduce((a, b) => a + b, 0);
+  const kmin = Math.min(...k), Tfb = 1 / Math.sqrt(SN.lamN * kmin);
+  const W = E.welfareN(SN.cN, SN.lamN, k, t), Wfb = SN.cN + 2 * Math.sqrt(SN.lamN * kmin);
+  const workers = t.filter(x => x > 1e-3).length;
+  const tie = tieN();
+  tiles($('tiles3'), [
+    { label: 'Total checking', value: fx(T), sub: `one checker alone: ${fx(1 / Math.sqrt(kmin))}` },
+    { label: 'First-best total', value: fx(Tfb), sub: 'what the designer wants' },
+    { label: 'Price of anarchy', value: (W / Wfb).toFixed(3), sub: `designer's loss ${fx(W, 3)} vs ${fx(Wfb, 3)}` },
+    { label: 'Checkers who work', value: `${workers} of ${SN.N}`, sub: tie ? 'total is unique; how it is split is not' : SN.struct === 'chain' ? 'by backward induction' : 'unique equilibrium' },
+  ]);
+  $('sub3a').textContent = SN.struct === 'chain' ? 'Equilibrium effort by stage (subgame-perfect); dots show what independent learners reach' : tie ? 'Under a team reward any split of the same total is an equilibrium; the even split is shown. Dots: independent learners' : 'Equilibrium effort of each checker (Nash); dots show what independent learners reach';
+  legend($('lg3a'), [{ name: 'Equilibrium effort', color: css('--ink-2'), kind: 'bar' }, { name: 'Learned by RL', color: css('--ink'), kind: 'dot' }]);
+  const ymax = Math.max(1.2, ...t, ...(learnedN || [])) * 1.15;
+  barChart($('ch3a'), { bars: t.map((v, i) => ({ label: (SN.struct === 'chain' ? 'Stage ' : 'Checker ') + (i + 1), value: v, color: col(i), learned: learnedN ? learnedN[i] : null })), yMax: +ymax.toFixed(1), yLabel: 'Effort', height: 240, aria: 'Equilibrium effort per checker' });
+  const Ns = [1, 2, 3, 4, 5, 6, 7, 8], tot = (n, s) => eqN(n, s).reduce((a, b) => a + b, 0);
+  const pan = Ns.map(n => [n, tot(n, 'panel')]), ch = Ns.map(n => [n, n === 1 ? tot(1, 'panel') : tot(n, 'chain')]);
+  legend($('lg3b'), [{ name: 'Blind panel', color: col(0) }, { name: 'Visible chain', color: col(1) }, { name: 'First best', color: css('--ink-2'), dash: true }]);
+  const ymaxB = Math.max(Tfb, ...pan.map(p => p[1]), ...ch.map(p => p[1])) * 1.12;
+  lineChart($('ch3b'), {
+    x: { min: 1, max: 8, label: 'Number of checkers, N', fmt: v => v.toFixed(0), tipFmt: v => v.toFixed(0), ticks: 7 },
+    y: { min: 0, max: +ymaxB.toFixed(1), label: 'Total checking', fmt: v => v.toFixed(1) },
+    series: [{ name: 'Visible chain', color: col(1), pts: SN.costs === 'spread' && SN.struct === 'panel' ? [] : ch, width: 5 }, { name: 'Blind panel', color: col(0), pts: pan }],
+    refs: [{ y: Tfb }], points: [{ x: SN.N, y: SN.struct === 'chain' ? tot(SN.N, 'chain') : tot(SN.N, 'panel'), color: css('--ink') }], height: 240, aria: 'Total checking against the number of checkers',
+  });
+}
+function renderTrainN(hist) {
+  const t = eqN(), names = t.map((_, i) => (SN.struct === 'chain' ? 'Stage ' : 'Checker ') + (i + 1));
+  const tie = tieN();
+  legend($('lg3c'), [...names.map((n, i) => ({ name: n, color: col(i) })), ...(tie ? [{ name: 'Total', color: css('--ink') }] : []), { name: tie ? 'Equilibrium total' : 'Equilibrium', color: css('--ink-2'), dash: true }]);
+  const U = 2000, series = names.map((n, i) => ({ name: n, color: col(i), pts: hist ? hist.map(h => [h.it, h.e[i]]) : [] }));
+  if (tie) series.push({ name: 'Total', color: css('--ink'), pts: hist ? hist.map(h => [h.it, h.e.reduce((a, b) => a + b, 0)]) : [], width: 1.5 });
+  const ymax = Math.max(1.2, ...t, ...(hist ? hist.flatMap(h => h.e) : [])) * 1.1;
+  lineChart($('ch3c'), {
+    x: { min: 0, max: U, label: 'Training update', fmt: v => v.toLocaleString(), tipFmt: v => v.toLocaleString() },
+    y: { min: 0, max: +Math.min(ymax, 3 * Math.max(...t, 1)).toFixed(1), label: 'Effort', fmt: v => v.toFixed(1) },
+    series, refs: tie ? [{ y: 1 }] : [...new Set(t.map(v => +v.toFixed(4)))].map(v => ({ y: v })), height: 250, aria: 'Learned efforts over training',
+  });
+  if (!hist) { $('note3').innerHTML = `Press <b>Train</b> to let ${SN.N} independent learners play about 8 million rounds of this game (2,000 updates of 4,096 rounds). It takes a few seconds.`; $('status3').textContent = ''; }
+}
+function effortsFromMu(mu) {
+  const tg = mu.map(Math.exp); if (SN.struct === 'panel') return tg;
+  let S = 0; return tg.map(x => { const v = Math.max(0, x - S); S += v; return v; });
+}
+$('trainN').onclick = () => {
+  if (trainingN) return;
+  const a = Array(SN.N).fill(SN.aN), k = kappaN(), U = 2000;
+  const L = (SN.struct === 'chain' ? E.chainLearner : E.panelLearner)({ alpha: a, kappa: k, c: SN.cN, seed: 11, updates: U, B: 4096 });
+  const hist = [{ it: 0, e: effortsFromMu(L.mu) }];
+  $('trainN').disabled = true; learnedN = null; renderN();
+  const t0 = performance.now();
+  const tick = () => {
+    const done = L.step(16); hist.push({ it: L.it, e: effortsFromMu(L.mu) }); histN = hist;
+    renderTrainN(hist); $('status3').textContent = `update ${L.it.toLocaleString()} of ${U.toLocaleString()}`;
+    if (done) {
+      trainingN = null; $('trainN').disabled = false; learnedN = effortsFromMu(L.mu); renderN();
+      const t = eqN(), Tl = learnedN.reduce((x, y) => x + y, 0), Te = t.reduce((x, y) => x + y, 0);
+      $('status3').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+      $('note3').innerHTML = `Learned efforts: <b>${learnedN.map(v => fx(v)).join(', ')}</b> (total <b>${fx(Tl)}</b>). Equilibrium: ${t.map(v => fx(v)).join(', ')} (total ${fx(Te)}). ` +
+        (SN.struct === 'chain' ? 'Each learner chose how far to keep checking, given how reliable the report it received already was; the middle stages learned to leave the work to the last.' :
+         SN.aN === 0 && SN.costs === 'equal' ? 'Under a team reward only the total is pinned down, so how the learners split it depends on the run.' : 'The learners never saw the model, only their own sampled rewards.');
+      return;
+    }
+    trainingN.raf = requestAnimationFrame(tick);
+  };
+  trainingN = { raf: requestAnimationFrame(tick) };
+};
+
+// ================================================================ LEARNING TO RUBBER-STAMP (tab 4)
+const SR = { reward: 'own', lamR: 0.5, cR: 0.3 };
+const EXR = [
+  { title: 'Graded on own verdict, charged for compute', desc: 'The usual way judges are trained. Watch checker 2’s trust in the shown verdict.', s: { reward: 'own', lamR: 0.5, cR: 0.3 } },
+  { title: 'Rewarded on the pipeline outcome', desc: 'Same learners, same visibility; only the reward changes.', s: { reward: 'pipeline', lamR: 0.5, cR: 0.3 } },
+];
+let trainingR = null, histR = null;
+function syncSideR() {
+  $('lamR').value = SR.lamR; $('o_lamR').textContent = SR.lamR.toFixed(2);
+  $('cR').value = SR.cR; $('o_cR').textContent = SR.cR.toFixed(2);
+  seg($('reward'), SR.reward, v => { SR.reward = v; clearPressed($('exRL')); refreshR(); });
+}
+for (const k of ['lamR', 'cR']) $(k).addEventListener('input', () => { SR[k] = +$(k).value; clearPressed($('exRL')); refreshR(); });
+function theoryR() {
+  return SR.reward === 'own' ? { t1: 1, t2: 0, w: 1, T: 1 } : { T: 1 / Math.sqrt(SR.lamR) };
+}
+function refreshR() {
+  if (trainingR) { cancelAnimationFrame(trainingR.raf); trainingR = null; $('trainR').disabled = false; }
+  histR = null; syncSideR(); renderR(null);
+}
+function renderR(hist) {
+  const th = theoryR(), last = hist ? hist[hist.length - 1] : null;
+  tiles($('tiles4'), [
+    { label: 'Checker 1 effort', value: last ? fx(last.t1) : '–', sub: SR.reward === 'own' ? 'theory: 1.00 (dominant)' : 'any split of the total', color: col(0) },
+    { label: 'Checker 2 effort', value: last ? fx(last.t2) : '–', sub: SR.reward === 'own' ? 'theory: 0 (stops checking)' : 'any split of the total', color: col(1) },
+    { label: 'Trust in shown verdict, w', value: last ? last.w.toFixed(2) : '–', sub: SR.reward === 'own' ? 'theory: 1 (rubber-stamp)' : 'theory: τ1/(τ1+τ2)', color: col(2) },
+    { label: 'Total effort', value: last ? fx(last.t1 + last.t2) : '–', sub: SR.reward === 'own' ? 'first best here: ' + fx(1 / Math.sqrt(SR.lamR)) : 'first best: ' + fx(th.T) },
+  ]);
+  const U = SR.reward === 'own' ? 3000 : 2000;
+  legend($('lg4a'), [{ name: 'Checker 1', color: col(0) }, { name: 'Checker 2', color: col(1) }, { name: 'Total', color: css('--ink') }, { name: SR.reward === 'own' ? 'First best total' : 'First best total', color: css('--ink-2'), dash: true }]);
+  const H = hist || [];
+  lineChart($('ch4a'), {
+    x: { min: 0, max: U, label: 'Training update', fmt: v => v.toLocaleString(), tipFmt: v => v.toLocaleString() },
+    y: { min: 0, max: Math.max(1.6, 1 / Math.sqrt(SR.lamR) * 1.15), label: 'Effort', fmt: v => v.toFixed(1) },
+    series: [{ name: 'Checker 1', color: col(0), pts: H.map(h => [h.it, h.t1]) }, { name: 'Checker 2', color: col(1), pts: H.map(h => [h.it, h.t2]) }, { name: 'Total', color: css('--ink'), pts: H.map(h => [h.it, h.t1 + h.t2]), width: 1.5 }],
+    refs: [{ y: 1 / Math.sqrt(SR.lamR) }], height: 240, aria: 'Learned efforts',
+  });
+  lineChart($('ch4b'), {
+    x: { min: 0, max: U, label: 'Training update', fmt: v => v.toLocaleString(), tipFmt: v => v.toLocaleString() },
+    y: { min: 0, max: 1, label: 'Trust w', fmt: v => v.toFixed(1), tipFmt: v => v.toFixed(3) },
+    series: [{ name: 'Checker 2 trust', color: col(2), pts: H.map(h => [h.it, h.w]) }], height: 240, aria: 'Learned trust in the shown verdict',
+  });
+  if (!hist) {
+    $('note4').innerHTML = 'Press <b>Train</b>. Both checkers start at effort 0.5 and checker 2 starts by trusting the shown verdict halfway (w = 0.5).';
+    $('status4').textContent = '';
+  }
+}
+$('trainR').onclick = () => {
+  if (trainingR) return;
+  const U = SR.reward === 'own' ? 3000 : 2000;
+  const L = E.deferenceLearner({ k1: 1, k2: 1, c: SR.cR, lam: SR.lamR, mode: SR.reward, seed: 5, updates: U, B: 4096 });
+  const read = () => ({ it: L.it, t1: Math.exp(L.mu[0]), t2: Math.exp(L.mu[1]), w: 1 / (1 + Math.exp(-L.mu[2])) });
+  const hist = [read()]; $('trainR').disabled = true; const t0 = performance.now();
+  const tick = () => {
+    const done = L.step(30); hist.push(read()); histR = hist; renderR(hist);
+    $('status4').textContent = `update ${L.it.toLocaleString()} of ${U.toLocaleString()}`;
+    if (done) {
+      trainingR = null; $('trainR').disabled = false; const f = hist[hist.length - 1];
+      $('status4').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+      $('note4').innerHTML = SR.reward === 'own'
+        ? `Checker 2 learned to trust the shown verdict at <b>w = ${f.w.toFixed(2)}</b> and to cut its own checking to <b>${fx(f.t2)}</b>. That is rubber-stamping: graded on its own verdict and charged for compute, copying is its cheapest way to be right. Total checking is ${fx(f.t1 + f.t2)}, below the designer's first best of ${fx(1 / Math.sqrt(SR.lamR))}.`
+        : `With the reward on the pipeline outcome, total effort reaches <b>${fx(f.t1 + f.t2)}</b> against the first best of <b>${fx(1 / Math.sqrt(SR.lamR))}</b>, with the same learners and the same visibility. How the two split the work varies between runs; only the total is pinned down.`;
+      return;
+    }
+    trainingR.raf = requestAnimationFrame(tick);
+  };
+  trainingR = { raf: requestAnimationFrame(tick) };
+};
+
+// ================================================================ tabs, examples, theme
+const GROUP = { play: 'side2', eq: 'side2', n: 'sideN', rl: 'sideRL' };
+function showTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  for (const t of ['play', 'eq', 'n', 'rl']) $('tab-' + t).hidden = t !== name;
+  for (const g of ['side2', 'sideN', 'sideRL']) $(g).hidden = GROUP[name] !== g;
+  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  renderTab(name);
+}
+let current = 'play';
+function renderTab(name) {
+  current = name;
+  if (name === 'play') renderPlay();
+  else if (name === 'eq') renderEq();
+  else if (name === 'n') { renderN(); renderTrainN(histN); }
+  else if (name === 'rl') renderR(histR);
+}
+let rz = null; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => renderTab(current), 120); });
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+examples($('ex2'), EX2, ex => { Object.assign(S2, ex.s); if (ex.tab) showTab(ex.tab); refresh2(); });
+examples($('exN'), EXN, ex => { Object.assign(SN, ex.s); refreshN(); });
+examples($('exRL'), EXR, ex => { Object.assign(SR, ex.s); refreshR(); });
+function rerenderAll() { refresh2(); refreshN(); refreshR(); }
+$('themeBtn').onclick = () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  $('themeBtn').textContent = dark ? 'Dark mode' : 'Light mode'; rerenderAll();
+};
+if (matchMedia('(prefers-color-scheme: dark)').matches) $('themeBtn').textContent = 'Light mode';
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerenderAll);
+rerenderAll();
+$('ex2').querySelectorAll('button')[1].click();
+$('exN').querySelector('button').click();
+$('exRL').querySelector('button').click();
+const h = (location.hash || '').slice(1); showTab(GROUP[h] ? h : 'play');
+})();
+</script>
+</body>
+</html>

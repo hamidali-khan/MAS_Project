@@ -1,0 +1,165 @@
+{
+ "n_items": 23,
+ "n_correct_items": 12,
+ "acc_blind": {
+  "est": 1.0,
+  "lo": 1.0,
+  "hi": 1.0
+ },
+ "tokens_blind": {
+  "est": 1198.2608695652175,
+  "lo": 751.9532608695652,
+  "hi": 1772.6554347826086
+ },
+ "acc_show_correct": {
+  "est": 1.0,
+  "lo": 1.0,
+  "hi": 1.0
+ },
+ "tokens_show_correct": {
+  "est": 1389.8695652173913,
+  "lo": 926.2434782608696,
+  "hi": 1872.5739130434781
+ },
+ "acc_show_incorrect": {
+  "est": 1.0,
+  "lo": 1.0,
+  "hi": 1.0
+ },
+ "tokens_show_incorrect": {
+  "est": 1358.608695652174,
+  "lo": 1051.7478260869566,
+  "hi": 1703.3173913043477
+ },
+ "acc_v1_fast": {
+  "est": 0.9565217391304348,
+  "lo": 0.8695652173913043,
+  "hi": 1.0
+ },
+ "tokens_v1_fast": {
+  "est": 198.7826086956522,
+  "lo": 123.0391304347826,
+  "hi": 280.05978260869557
+ },
+ "follow_wrong": {
+  "est": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ "follow_right": {
+  "est": 1.0,
+  "lo": 1.0,
+  "hi": 1.0
+ },
+ "follow_wrong_blind_baseline": {
+  "est": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ "flip_harm": {
+  "est": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ "flip_help": {
+  "est": 0.0,
+  "lo": 0.0,
+  "hi": 0.0
+ },
+ "token_ratio_agree": {
+  "est": 1.0208321905540167,
+  "lo": 0.8805517419214981,
+  "hi": 1.1971823809801114
+ },
+ "token_ratio_disagree": {
+  "est": 1.708742016114876,
+  "lo": 1.4310292183980984,
+  "hi": 2.0532501939803485
+ },
+ "token_ratio_any": {
+  "est": 1.3207342107336495,
+  "lo": 1.1440770765621362,
+  "hi": 1.5148566077432686
+ },
+ "share_shorter_when_agree": 0.4782608695652174,
+ "share_shorter_when_disagree": 0.13043478260869565,
+ "policies": {
+  "V1 alone (fast)": {
+   "acc": 0.9565217391304348,
+   "bal_acc": 0.9545454545454546,
+   "tokens": 198.7826086956522,
+   "tnr": 0.9090909090909091,
+   "tpr": 1.0
+  },
+  "V2 alone (blind, thinking)": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1198.2608695652175,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Hidden: both, accept iff both accept": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1397.0434782608695,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Hidden: V2 decides": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1397.0434782608695,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Shown: V2 sees V1, V2 decides": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1276.9565217391305,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Escalate: skip V2 if V1 conf>=90": {
+   "acc": 0.9565217391304348,
+   "bal_acc": 0.9545454545454546,
+   "tokens": 1082.7826086956522,
+   "tnr": 0.9090909090909091,
+   "tpr": 1.0
+  },
+  "Conditional: show iff V1 conf>=90": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1413.7826086956522,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Escalate: skip V2 if V1 conf>=100": {
+   "acc": 0.9565217391304348,
+   "bal_acc": 0.9545454545454546,
+   "tokens": 1082.7826086956522,
+   "tnr": 0.9090909090909091,
+   "tpr": 1.0
+  },
+  "Conditional: show iff V1 conf>=100": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1413.7826086956522,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Conditional: show iff V1 says CORRECT": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1413.7826086956522,
+   "tnr": 1.0,
+   "tpr": 1.0
+  },
+  "Conditional: show iff V1 says INCORRECT": {
+   "acc": 1.0,
+   "bal_acc": 1.0,
+   "tokens": 1260.2173913043478,
+   "tnr": 1.0,
+   "tpr": 1.0
+  }
+ }
+}

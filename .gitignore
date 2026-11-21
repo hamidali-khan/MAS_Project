@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Downloaded datasets (fetch with: python data/download_data.py)
+data/*.json
+data/*.parquet
+data/humanevalpack/
+
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+report/latex/main.pdf
+
+# Local experiment settings
+experiments/mem_threshold.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

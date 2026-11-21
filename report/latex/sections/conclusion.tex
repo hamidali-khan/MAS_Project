@@ -1,0 +1,16 @@
+\section{Conclusion and Plan for the Final Deliverable}
+\label{sec:conclusion}
+
+We asked whether the second AI reviewer should see the first one's verdict. We modelled the question as a Stackelberg game between a designer and $N$ checkers who choose how hard to check, and we answered it in three ways. The equilibrium analysis shows that a shown verdict is a public good: it lowers the next checker's effort, it costs accuracy even when that checker is rational, and the designer's best disclosure depends on the price of compute. The simulations show that learning agents reach these equilibria, that each parameter moves the outcome in the direction the analysis predicts, and that a checker trained on its own verdict learns to copy. The calibration with real LLMs shows the same split in practice: with reasoning on the model audits a shown verdict, and with reasoning off it copies it, most of all on long material.
+
+\paragraph{Limitations} Most of our LLM evidence comes from one 8B model, and our second model often hit the token limit. The chain result assumes rational checkers with equal costs who can see how much checking a report contains, and our LLM experiment has two stages, so the $N$-checker predictions are not yet tested on real models. In the model, effort means precision; on LLMs we measure tokens, which we treat as the visible sign of effort and not as the same thing.
+
+\paragraph{Final deliverable} The final report and demonstration (7--9 December) will contain the following.
+\begin{enumerate}
+\item A complete literature review of at least fifteen papers, extending the seventeen reviewed here with the committee-design and learning-in-games literature.
+\item Full proofs of all results, and an extension of the chain result to unequal costs and to anchored checkers.
+\item A test of the $N$-checker predictions on real LLMs: telling checker~2 ``you are the final check'' or ``another reviewer will check after you'', and a three-stage LLM chain. A first hint already exists: on one new problem set with reasoning off, a note saying only that an earlier reviewer had checked the item cut the model's output to $0.52\times$ (19 items).
+\item The remaining experiments, which are paused for now: the analysis of the finished rationale-versus-verdict run, a compute-price instruction, a second model run with a higher token limit, and one frontier model through an API.
+\item A live demonstration with our interactive simulator, which plays the game round by round, shows the designer's choice and trains the learning agents in the browser.
+\end{enumerate}
+All code, data sources, results and the simulator are available at \url{https://github.com/hamidali-khan/MAS_Project}.
