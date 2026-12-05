@@ -91,10 +91,11 @@ We compute equilibrium strategies with four update rules. They range from rules 
 \tau_i^{t+1}=\arg\min_{\tau\ge0} L_i(\tau,\tau_{-i}^{t}).
 \end{equation}
 
-\paragraph{Gradient play} Every checker takes a small step that lowers its own loss, on a log scale so that effort stays positive:
+\paragraph{Gradient play} Every checker takes a small step that lowers its own loss, and effort is kept positive by a small floor:
 \begin{equation}
-\log\tau_i^{t+1}=\log\tau_i^{t}-\eta\,\frac{\partial L_i}{\partial \log\tau_i}\big(\tau^{t}\big).
+\tau_i^{t+1}=\max\!\Big(\tau_i^{t}-\eta\,\frac{\partial L_i}{\partial \tau_i}\big(\tau^{t}\big),\;10^{-4}\Big),
 \end{equation}
+with step size $\eta=0.02$.
 
 \paragraph{Log-linear learning} Efforts lie on a grid. At each step one randomly chosen checker revises, picking effort $a$ with probability
 \begin{equation}
