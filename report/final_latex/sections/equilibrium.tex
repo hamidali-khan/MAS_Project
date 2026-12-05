@@ -1,0 +1,112 @@
+\section{Equilibrium Analysis}
+\label{sec:eqm}
+
+This section solves the game. We first give the results for two checkers, then evaluate them at a baseline setup, then extend them to $N$ checkers, and finally state three refinements that matter in practice. Every result is proved in Appendix~\ref{app:proofs}, and every result was also checked numerically. The $N$-checker results (Results~6--8 and~11) were in addition re-derived from scratch by an independent reviewer.
+
+\paragraph{Baseline setup} Our baseline has two checkers graded on their own verdicts ($\alpha_1=\alpha_2=1$), disclosure $\rho=0.5$, anchoring $w=0.5$, equal costs $\kappa_1=\kappa_2=1$, a shared blind spot $c=0.3$ and a compute price $\lambda=0.5$.
+
+\subsection{Two Checkers}
+\label{sec:eq2}
+
+\begin{result}[One equilibrium, and learning reaches it]
+For every design the checkers' game has exactly one equilibrium. The only exceptions have equal costs and no own-error term in either checker's loss, for example a team reward when the verdict is hidden or checker~2 is rational; then every split of the same total effort is an equilibrium. Depending on the grading, the game is either a weighted potential game~\cite{monderer1996potential} or one in which some checker has a dominant strategy. Either way, best-response dynamics, gradient play and log-linear learning converge to the equilibrium.
+\end{result}
+
+\begin{result}[Showing the verdict makes checker~2 think less]
+With own-verdict grading, checker~1 checks $\tau_1^*=1/\sqrt{\kappa_1}$ whatever the design, and checker~2 checks
+\begin{equation}
+\tau_2^*=\sqrt{\frac{1-\rho\,w(2-w)}{\kappa_2}} .
+\label{eq:tau2}
+\end{equation}
+This falls as the disclosure $\rho$ and the anchoring $w$ rise. A rational checker~2 with the same cost as checker~1 does no checking at all at full disclosure. More generally, at full disclosure a rational checker~2 puts weight
+\begin{equation}
+w^*=\min\!\big(1,\sqrt{\kappa_2/\kappa_1}\big)
+\label{eq:wstar}
+\end{equation}
+on the shown verdict, so the more checking costs it, the more it defers.
+\end{result}
+
+The shown verdict acts as a public good. Checker~2 gets part of the answer for free, so its own thinking is worth less to it (Fig.~\ref{fig:freeriding}). Equation~\eqref{eq:wstar} is the \emph{deference law}. It predicts that deference rises with the cost of checking, and we test it on real LLMs in two ways: with solution length as a natural cost, and with an explicit price on reasoning (Section~\ref{sec:exp}).
+
+\begin{result}[Showing costs accuracy, even for a rational checker]
+With own-verdict grading, the pipeline's error rises with disclosure at every anchoring level. The rise can be split into three parts: wrong weighting of the shown verdict, copying noise, and lost effort. For a rational checker~2 the first two parts vanish, but the effort part remains: with equal costs, the excess error $e-c$ doubles at full disclosure, from $\sqrt\kappa/2$ to $\sqrt\kappa$.
+\end{result}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{F1_free_riding.png}
+\caption{Equilibrium effect of disclosure (two checkers, own-verdict grading). (a) Checker~2's equilibrium effort \eqref{eq:tau2} falls as the verdict is shown more often, and drops to zero at full disclosure for a rational checker~2. (b) The accuracy cost comes from lost effort: at fixed effort a rational checker~2 loses nothing (dotted line), but once it re-optimises its effort the extra error doubles.}
+\label{fig:freeriding}
+\end{figure}
+
+\begin{result}[When the designer should show the verdict]
+Under own-verdict grading, for a rational checker~2 with equal costs, the designer's best disclosure is
+\begin{equation}
+\rho^*(\lambda)=\begin{cases}0, & \lambda\le 1/4,\\[2pt] \dfrac{1-s^2}{1-\lambda s^2},\quad s=\tfrac{1}{\sqrt\lambda}-1, & 1/4\le\lambda\le1,\\[6pt] 1, & \lambda\ge1.\end{cases}
+\label{eq:rhostar}
+\end{equation}
+So the designer hides the verdict when an error costs more than four times a check, shows it fully when compute is expensive, and shows it part of the time in between (Fig.~\ref{fig:designer}). In that middle band, disclosure alone reaches the first best ($\mathrm{PoA}=1$).
+\end{result}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{F2_designer.png}
+\caption{The designer's problem. (a) The designer's loss against disclosure for several compute prices $\lambda$; dots mark the best disclosure. (b) The best disclosure is zero up to $\lambda=1/4$, partial in between and full from $\lambda=1$, as in \eqref{eq:rhostar}; with strong anchoring ($w=0.8$) hiding stays optimal up to $\lambda\approx0.39$, and the best disclosure then jumps to about $0.93$; with $w=0.5$ hiding still ends at $\lambda=1/4$, but full disclosure starts only near $\lambda=1.15$.}
+\label{fig:designer}
+\end{figure}
+
+\begin{result}[Grading can reverse the effect]
+Under a team reward with a cheaper checker~1, a blind checker~2 does nothing (a ``lazy agent''), and showing the verdict makes it work again. So whether disclosure causes free-riding depends on how checkers are graded, which is a design choice.
+\end{result}
+
+\paragraph{The baseline in numbers} At the baseline, \eqref{eq:tau2} gives $\tau_1^*=1$ and $\tau_2^*=\sqrt{0.625}=0.791$, against $1$ when checker~2 never sees the verdict. The pipeline error is $e=0.862$, the compute bill is $1.791$, and the designer's loss is $W=1.758$. The first best is $W^{\mathrm{FB}}=c+2\sqrt{\lambda\kappa}=1.714$, so the baseline's price of anarchy is $1.025$. With anchoring $w=0.5$, the designer's best disclosure is $\rho^*=0.69$, with $W=1.751$. With a rational checker~2, \eqref{eq:rhostar} gives $\rho^*=0.906$, which reaches the first best exactly.
+
+\subsection{N Checkers}
+\label{sec:eqN}
+
+\begin{result}[Blind panel]
+If every checker has some stake in the final output, the panel is a weighted potential game for every $N$. Its potential is $\Phi(\tau)=\sum_i(\alpha_i/\tau_i+\kappa_i\tau_i)/(1-\alpha_i)+1/T$, and the equilibrium minimises it. Total checking is always unique. Efforts are strategic substitutes: when the others check more, each checker checks less, and under a team reward it gives back one unit of effort for each unit the others add. With equal costs and grading weight $\alpha$, total checking is
+\begin{equation}
+T^*=\frac{\sqrt{N^2\alpha+1-\alpha}}{\sqrt\kappa}.
+\label{eq:Tstar}
+\end{equation}
+Under a team reward this is $1/\sqrt\kappa$ for every $N$. As in the private provision of a public good~\cite{bergstrom1986private}, each checker cares only about the total, and since there are no income effects here, the others' checking crowds out its own one for one. Under own-verdict grading it is $N/\sqrt\kappa$, so every checker repeats the full work. With equal costs and $1/N^2\le\lambda\le1$, the grading weight $\alpha^*=(1/\lambda-1)/(N^2-1)$ makes the panel buy exactly the first-best amount of checking.
+\end{result}
+
+\begin{result}[Visible chain]
+With equal costs, and when each checker can tell how much checking the report it is shown already contains, the last checker tops the pipeline up to $1/\sqrt\kappa$ if it is shown less. Every earlier checker knows this, so it checks only as much as its own grade requires, up to $\sqrt{\alpha_k/\kappa}$, and leaves the rest to the checkers after it. Total checking is $1/\sqrt\kappa$, one checker's worth, for every chain length and every grading. With a uniform grading, at most the first and the last checker do any work.
+\end{result}
+
+\begin{result}[The designer's choice of structure]
+With equal costs, showing verdicts removes the benefit of adding checkers: a blind panel adds checking as it grows whenever checkers have a private stake, and a visible chain never does. If the designer values accuracy more than the checkers do ($\lambda<1$), a blind panel of at least $1/\sqrt\lambda$ checkers with weight $\alpha^*$ reaches the first best, and no visible chain of any length or grading can.
+\end{result}
+
+Result~7 makes a sharp prediction that we take to real LLMs: a checker that expects a later checker should check less than one that knows it is last. Section~\ref{sec:exp-anticipation} tests it.
+
+\subsection{Three Refinements}
+\label{sec:refine}
+
+The next three results matter when the model meets real pipelines. They concern anchored chains, what form the disclosure takes, and chains whose checkers differ in cost or cannot see each other's effort.
+
+\begin{result}[Anchored chains have an accuracy floor]
+In a visible chain of checkers that anchor with weight $w<1$, are graded on their own verdicts and have equal costs, every checker after the first checks $(1-w)/\sqrt\kappa$. The chain's excess error falls towards $\sqrt\kappa/(1+w)$ but never below it, and for any pattern of anchoring weights along the chain it is at least $\sqrt\kappa(N+1)/(2N)$, which is more than $\sqrt\kappa/2$ (the bound is tight). Two blind checkers already reach $\sqrt\kappa/2$. So no number of anchored visible checkers matches two blind ones.
+\end{result}
+
+\begin{result}[A rationale beats a bare verdict only if it makes checking much more efficient]
+Suppose the disclosed content raises checker~2's precision per unit of effort by a factor $(1+\theta)$, as a rationale that points to the suspect step would ($\theta=0$ for a bare verdict). With own-verdict grading, equal costs, full disclosure and anchoring $w$ that the content does not change, showing the content lowers the pipeline's error \emph{and} its compute, compared with hiding it, if and only if $w<1/\sqrt2$ and
+\begin{equation}
+\theta>\theta^*(w)=\Big(\frac{1-w}{1/2-w^2}\Big)^2-1 .
+\label{eq:thetastar}
+\end{equation}
+Since $\min_w\theta^*(w)=1.914$, a rationale must make checking about $2.9$ times more efficient before showing it beats hiding. A bare verdict is always a substitute for the second checker's own thinking.
+\end{result}
+
+Result~10 turns ``should we show the first checker's reasoning?'' into a measurable question: does the shown content make checking more efficient? Section~\ref{sec:exp-rationale} measures this directly.
+
+\begin{result}[Chains with unequal costs, or without visible effort]
+(a) In every subgame-perfect equilibrium of a visible chain, for any costs and gradings, total checking is at most $1/\sqrt{\kappa_k}\le1/\sqrt{\kappa_{\min}}$, where $k$ is the last checker that works. So when the designer values accuracy more than the checkers do ($\lambda<1$), no visible chain reaches the first best, whatever its costs. (b) Under a team reward with unequal costs, a chain and a blind panel can buy different amounts of checking: with costs $(1,2)$ the chain buys $0.707$ and the panel $1$, because the cheaper upstream checker leaves the work to the costlier one. (c) If later checkers see only the verdict and cannot tell how much checking it contains, total checking with equal costs is still $1/\sqrt\kappa$. It is reached no later than the first checker with a private stake ($\alpha_k>0$), and when every checker has one, that first checker does all of it.
+\end{result}
+
+Part~(c) matters for LLMs, because a shown verdict carries no record of how carefully it was reached. In that case the model predicts that what changes with position is \emph{who} checks, not how much in total.
+
+\paragraph{What the equilibrium implies} Showing a bare verdict trades accuracy for compute, and the right trade depends on the price of compute (Results~2--4). Whether a checker free-rides depends on how it is graded and on how costly checking is for it (Results~2 and~5). A visible chain buys at most one checker's worth of checking however long it is, while a blind panel lets the designer choose how much checking to buy (Results~6--9 and~11). What is shown matters as much as whether anything is: a rationale helps only if it makes checking much more efficient (Result~10). The next section tests each claim by simulation, and Section~\ref{sec:exp} tests the ones that can be tested on real LLMs.

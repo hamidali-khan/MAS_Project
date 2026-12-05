@@ -1,0 +1,50 @@
+\documentclass[12pt,draftcls,onecolumn]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX
+  % IEEEtran uses Times; under XeTeX (e.g. Tectonic) load a Times font explicitly. pdfLaTeX/Overleaf ignore this.
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{figures/}}
+\newtheorem{result}{Result}
+
+\begin{document}
+
+\title{Should the Second AI Reviewer See the First One's Verdict?\\ A Game-Theoretic Model of Multi-Step LLM Verification}
+
+\author{Muhammad~Farooq~(27100272), Muhammad~Usman~Zahid~(27100035) and Hamid~Ali~Khan~(27100156)\\[4pt]
+{\normalsize CS-6315 Multi-Agent Systems, Group 08, Final report}\\
+{\normalsize Code, data and simulator: \url{https://github.com/hamidali-khan/MAS_Project}}}
+
+\maketitle
+
+\begin{abstract}
+AI pipelines now use large language models (LLMs) to check other LLMs, often with several checkers in a row. The designer must decide whether a later checker sees the earlier verdict. Showing it saves work, but the later checker may copy it instead of checking, and hiding it does not make checks independent, since LLMs share blind spots. We model this as a Stackelberg game: a designer chooses what each checker sees, how many checkers to use and how each is graded, and each checker chooses its reasoning effort. We prove eleven results. Showing a verdict lowers the next checker's effort and raises the pipeline's error, even when that checker is rational. The best disclosure depends on the price of compute. A blind panel can buy any amount of checking through grading, but a visible chain of any length buys one checker's worth. Learning agents reach these equilibria, and seven ablation studies confirm them. On real LLMs, one switch decides the regime. With reasoning on, Qwen3-8B audits: it abandoned a correct verdict for a wrong shown one in 4\% of trials, and reasoned 1.4--1.7 times longer when the shown verdict contradicted its own. With reasoning off, it abandoned it in 29\%. In pre-registered follow-ups, a rationale pointing at the true error raised the share of flaws caught from 68\% to 86\% with 21\% less reasoning than a bare verdict, and telling a non-reasoning checker that its verdict is final cut its copying of wrong verdicts from 46\% to 25\%.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent systems, Stackelberg games, potential games, free-riding, LLM verification, multi-agent reinforcement learning.
+\end{IEEEkeywords}
+
+\input{sections/intro_litreview}
+\input{sections/problem_setup}
+\input{sections/equilibrium}
+\input{sections/simulation}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}

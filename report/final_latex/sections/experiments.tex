@@ -1,0 +1,292 @@
+\section{Experiments with Real LLM Checkers}
+\label{sec:exp}
+
+The simulations in Section~\ref{sec:sim} use the model's own payoffs, so they test the analysis but not the world. This section asks whether the model's key quantities and predictions show up in real LLM checkers. We report five studies:
+\begin{itemize}
+\item shared blind spots among real judges and the cooperative panel game;
+\item a randomized test of anchoring and effort, which finds two regimes and tests the deference law with solution length as the cost of checking;
+\item rationale versus verdict, which tests Result~10;
+\item a price on reasoning, which tests the deference law with an explicit cost;
+\item anticipation of a later checker, which tests Result~7, with a pre-registered follow-up on role statements.
+\end{itemize}
+We also repeat the main test on a second model.
+
+\subsection{Common Setup}
+\label{sec:exp-setup}
+
+\paragraph{Models} We ran Qwen3-8B locally through Ollama. The same weights can answer with step-by-step reasoning (``reasoning on'') or without it (``reasoning off''). This gives a clean switch: the model is identical, and only how much it thinks changes. Our second model is DeepSeek-R1-8B, which always reasons. Sampling used temperature 0.6, with the same seed across the arms of an item, so comparisons within an item are paired.
+
+\paragraph{Items} The math items come from ProcessBench~\cite{zheng2025processbench}, whose solutions carry expert labels of the first wrong step. Our hard set has 160 solutions from its MATH and OlympiadBench parts, each either fully correct or with a hidden flaw: the final answer is right but a step is wrong, so re-solving the problem cannot expose the flaw. We also used 56 MATH solutions whose flaw shows in a wrong final answer (an easier set) and 164 Python functions from HumanEvalPack~\cite{muennighoff2024octopack}, 82 correct and 82 with a human-written bug.
+
+\paragraph{Every item gets every display} Each item is judged blind and then, in separate runs, shown ``a previous reviewer says CORRECT'' and shown ``a previous reviewer says INCORRECT''. Every item receives both shown verdicts, so what is shown does not depend on the truth or on the checker's own evidence. This makes the effect of the shown verdict causal.
+
+\paragraph{Measures}
+\begin{itemize}
+\item A \emph{harmful flip}: the checker was right when blind, was shown the wrong verdict, and switched to it. Ten correct solutions appear in two of our item files, and we count each once.
+\item The \emph{follow-wrong rate} is the share of trials with a wrong shown verdict in which the checker gives that wrong verdict.
+\item \emph{Effort} is the number of tokens the model generates, including its reasoning.
+\item The \emph{disagreement tax} is the ratio of tokens when the shown verdict contradicts the checker's own blind verdict to tokens when blind.
+\end{itemize}
+Token ratios are paired geometric means with item-bootstrap 95\% confidence intervals and Wilcoxon signed-rank tests. Paired binary outcomes use McNemar's exact test. The comparison of the two regimes uses a one-sided Fisher exact test, the length effect a logistic regression with standard errors clustered by item, and the held-out prediction an exact binomial test. Only finished runs count: those that gave a verdict and did not hit the token limit.
+
+\paragraph{Pre-registration} The regime results in Section~\ref{sec:llm} come from our earlier randomized experiments and were not pre-registered. The final round was: four experiments (E1 anticipation, E2 price, E3 second model, E4 rationale) were pre-registered with directional predictions and fixed tests before their data were collected. A further experiment (E5), on role statements, was pre-registered separately to confirm a pattern we noticed in the E1 data. We report every pre-registered test, whether it confirms the prediction or not, and we label every other comparison as exploratory. We depart from the plan, or from a clean blind test, in six places, and we state each one where its result appears:
+\begin{itemize}
+\item 8 of the 240 priced runs on hard math had been collected on 20 November, before an earlier queue was stopped; they had not been analysed.
+\item The rationale experiment (E4) was run on 20 November, and an interim look at its first 41 flawed items had already shown the pointer effect, so it confirms an effect already seen rather than testing it blind.
+\item The second-model predictions were written knowing that most of its earlier, shorter runs had been cut off.
+\item The second model did not fit our GPU at the planned 16,384-token limit, so it ran with a 10,240-token limit.
+\item For the disagreement tax (H7) we coded the paired form of the test after seeing the unpaired numbers; both point the same way.
+\item The anticipation run on code review was planned before any data but is not in the pre-registration, so we report it as a planned extension.
+\end{itemize}
+The pre-registration files, with SHA-256 fingerprints taken when they were written, and an errata file listing these points are in our repository.
+
+\subsection{Shared Blind Spots Among Real Judges}
+\label{sec:exp-judges}
+
+We used the public verdicts of eight LLM judges on 50,000 Llama-3.1-70B solutions to MATH-500 problems from the Weaver release~\cite{saadfalcon2025weaver}. The judges' errors are strongly correlated: when one judge is wrong, another is wrong 54\% of the time, 3.3 times the rate if they were independent. As a result, the eight judges are worth only 1.95 independent judges (95\% CI 1.87--2.02), and shared blind spots erase about half of the gain a second blind judge would otherwise add. This is the effect of $c$ in ablation A4, seen in real data. In the cooperative panel game of Section~\ref{sec:coop}, the best panel stops improving at three judges, and the Shapley values identify which judges to drop (Fig.~\ref{fig:coop}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{F9_cooperative_shapley.png}
+\caption{The cooperative panel game on eight real LLM judges. (a) The best panel's accuracy stops improving after three judges, while under independence it would keep rising. (b) Shapley shares of the panel value, actual and under independence.}
+\label{fig:coop}
+\end{figure}
+
+\subsection{Anchoring and Effort: One Switch Decides the Regime}
+\label{sec:llm}
+
+\begin{table}[!t]
+\centering
+\caption{One switch decides the regime (Qwen3-8B). Harmful flips, and reasoning length when the shown verdict disagrees with the checker's own blind verdict. Held-out sets are discussed in the text.}
+\label{tab:llm}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & Reasoning on & Reasoning off \\
+\midrule
+Harmful flips, discovery sets & 4\% (13 of 294) & 29\% (85 of 289) \\
+\quad code functions & 4\% & 16\% \\
+\quad MATH, visible / hidden flaw & 0\% / 8\% & 28--30\% \\
+\quad olympiad solutions & 8\% & 58\% \\
+Reasoning length when contradicted, vs.\ blind & 1.4--1.7$\times$ longer & 0.6$\times$ (olympiad) to 1.5$\times$ (MATH) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:llm} shows that one switch decides how the same model behaves. With reasoning on, it \emph{audits}: it rarely adopts a wrong shown verdict, and when the verdict disagrees with its own it thinks 1.4--1.7 times longer. A note that only says an earlier reviewer has checked the item, without the verdict, changes its reasoning by just $1.02\times$, so this extra cost comes from the disagreement itself. With reasoning off, the same model \emph{free-rides} on long material: on olympiad solutions it abandons its correct verdict 58\% of the time, and when it follows the shown verdict it writes only $0.39\times$ its blind output. It copies instead of checking. The difference between 4\% and 29\% is far beyond chance (one-sided Fisher exact test, $p=5\times10^{-17}$).
+
+\paragraph{Deference rises with the cost of checking} The deference law \eqref{eq:wstar} and ablation A2 predict that deference rises with the cost of checking. Longer solutions cost more to check. With reasoning off, each doubling of the prompt length (problem plus solution) multiplies the odds of a harmful flip by 2.3 ($p=10^{-7}$). Plain reruns of the same blind prompt change a right verdict only 4--11\% of the time, with no clear trend in length, so the rise comes from the shown verdict and not from rerun noise (Fig.~\ref{fig:llm}). Length was not manipulated, though, and it is tied to the problem source: within one source, the rise beyond rerun noise is only suggestive ($p=0.05$). The law also predicted 120 new items collected after it was fitted, also from ProcessBench: 80 competition solutions whose flaw shows in the final answer, and 40 Omni-MATH solutions with hidden flaws. It predicted 45\% harmful flips with reasoning off, and we observed 40\% (95\% CI 31--51\%, 89 trials), against 29\% if length did not matter ($p=0.02$). One caveat: with reasoning on, the Omni-MATH hidden-flaw set showed 15\% harmful flips (4 of 26), the highest rate of any reasoning-on cell.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{F14_difficulty_trap.png}
+\caption{The same model with reasoning on and off, ordered by solution length (Qwen3-8B). (a) How often it abandons its own correct verdict for a wrong shown one; black ticks show plain reruns of the blind prompt. (b) Reasoning length when the shown verdict disagrees, relative to blind: above 1 the model audits and pays a tax, below 1 it free-rides. Cells marked $\dagger$ were collected after the length law was fitted.}
+\label{fig:llm}
+\end{figure}
+
+\paragraph{Two numbers per checker} We also fit a simple evidence-accumulation model (a drift-diffusion model, with reasoning length playing the role of response time). It gives each checker two scores:
+\begin{itemize}
+\item an \emph{anchoring} score: how far the shown verdict moves its starting belief;
+\item an \emph{auditing} score: how much extra evidence it needs before it overturns the shown verdict.
+\end{itemize}
+With reasoning off, anchoring is 0.10--0.22 on code and MATH and 0.59 on olympiad solutions. With reasoning on, it stays at 0.00--0.10. On items the fit never saw, an auditing model predicted best with reasoning on (MATH and code). With reasoning off on MATH, a model that simply copies the shown verdict on some trials predicted best. On olympiad items no model beat plain averages. In the model's terms, anchoring $w$ is near zero for a reasoning checker and large for a non-reasoning one on long material.
+
+\subsection{From Measurements to Pipeline Choices}
+\label{sec:exp-pipeline}
+
+The regime of the second checker changes which pipeline a designer should build. We combined the measured verdicts item by item into two-stage pipelines on the hard math set (135 items when the second checker reasons, 154 when it does not). The first stage is the cheap reasoning-off pass, and the second stage either sees its verdict or does not (Table~\ref{tab:pipelines}).
+
+\begin{table}[!t]
+\centering
+\caption{What the designer gets on hard math (Qwen3-8B; first stage = reasoning-off pass; 135 and 154 items). Each cell gives the accuracy of the final verdict, the share of hidden flaws caught, and the tokens per item.}
+\label{tab:pipelines}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Pipeline & Second checker reasons & Second checker does not reason \\
+ & accuracy $\cdot$ flaws caught $\cdot$ tokens & accuracy $\cdot$ flaws caught $\cdot$ tokens \\
+\midrule
+First stage alone & 80.0\% $\cdot$ 66\% $\cdot$ 253 & 80.5\% $\cdot$ 72\% $\cdot$ 271 \\
+Hide; second checker decides & 80.7\% $\cdot$ 55\% $\cdot$ 1913 & 76.0\% $\cdot$ 70\% $\cdot$ 565 \\
+Hide; accept only if both accept & \textbf{85.9\%} $\cdot$ \textbf{80\%} $\cdot$ 1913 & 78.6\% $\cdot$ 77\% $\cdot$ 565 \\
+Show the first verdict & 83.7\% $\cdot$ 61\% $\cdot$ 1973 & 80.5\% $\cdot$ 69\% $\cdot$ 413 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{With a reasoning second checker,} hiding the first verdict and accepting only when both blind checks accept catches far more hidden flaws than showing it (80\% against 61\%), with 3\% less compute, because no disagreement tax is paid. The price is that it rejects 10\% of correct solutions, against none when the verdict is shown, so overall accuracy is about the same (85.9\% against 83.7\%, a gap of 3 items).
+\item \textbf{With a non-reasoning second checker,} showing saves compute (413 against 565 tokens per item) and gives that column's best accuracy, but it catches no more flaws than the first stage alone (69\% against 72\%). The second check stops being an independent check.
+\item \textbf{The best rule depends on the first stage.} On code review the quick first stage rejects 40\% of correct functions, so ``accept only if both accept'' falls to 79.3\%. Letting the blind second checker decide reaches 94.0\%, the same as showing, with 7\% less compute.
+\end{itemize}
+
+\subsection{Rationale Versus Verdict}
+\label{sec:exp-rationale}
+
+Result~10 says that showing the first checker's reasoning helps only if it makes the second checker's checking much more efficient. We tested this with reasoning on, on all 160 hard items, by comparing four ways of showing the first checker's output:
+\begin{itemize}
+\item nothing (blind);
+\item the bare verdict INCORRECT;
+\item INCORRECT plus a pointer to the true first wrong step, an informative rationale;
+\item INCORRECT plus a pointer to a different, valid step, a decoy.
+\end{itemize}
+On correct solutions, every shown INCORRECT is a false alarm, and its pointer points to a step that is not wrong.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{F22_rationale.png}
+\caption{Rationale versus verdict (Qwen3-8B, reasoning on, 160 hard math items). (a) Share of flawed solutions caught under each display, with 95\% Wilson intervals. (b) Paired reasoning-length ratios with 95\% bootstrap intervals and Wilcoxon $p$-values.}
+\label{fig:rationale}
+\end{figure}
+
+\paragraph{Results} Fig.~\ref{fig:rationale} shows the outcome. Two of the three pre-registered predictions hold clearly, and the third holds only in direction. An interim look at the first 41 flawed items had already shown the pointer effect, so H9 and H10 confirm it on the full set rather than test it blind. (The pre-registration calls Result~10 ``Proposition~12'', its number in our working notes.)
+\begin{itemize}
+\item \textbf{An informative rationale is a complement (H9).} On flawed solutions, the pointer to the true step raised the share of flaws caught from 68\% with the bare verdict to 86\%, on the 65 flawed items with both runs (McNemar $p=0.004$). Over all 68 flawed items, the pointer caught 87\%. It did so with 21\% \emph{less} reasoning ($0.79\times$, 95\% CI 0.68--0.89, $p=0.003$): more accuracy for less compute than a bare verdict. Against hiding (below), the saving holds only on flawed items.
+\item \textbf{A wrong pointer removes the gain (H10).} The decoy caught 63\% of flaws, against 87\% for the true pointer ($p=3\times10^{-5}$). On the items run with both, it did no better than the bare verdict (65\% against 68\%, $p=0.75$). It also cost 19\% more reasoning than the true pointer ($p=0.035$).
+\item \textbf{A false alarm costs effort, not accuracy (H11, direction only).} We predicted that a pointed false claim would cause at least as many harmful flips as a bare one. On correct solutions it caused 1 in 78 trials (true-step pointer) and 1 in 77 (decoy), against 0 for the bare verdict. That is the predicted direction, but far from significant: the reasoning checker almost never gave in. The real cost was effort: checking the specific claim took 18\% more reasoning than checking a bare verdict ($1.18\times$, CI 1.07--1.30, $p=0.003$).
+\end{itemize}
+
+\paragraph{Against hiding everything (exploratory)} Result~10 compares showing with hiding, so we also compared the pointed verdict with the blind checker. This comparison was not pre-registered.
+\begin{itemize}
+\item On flawed solutions, the true pointer caught 87\% of flaws, against 60\% blind ($p=4\times10^{-5}$), with no more reasoning ($0.87\times$, CI 0.74--1.01).
+\item Over all items, accuracy rose from 81\% to 93\% ($p=0.0005$), but reasoning rose $1.41\times$, because every false alarm had to be refuted.
+\end{itemize}
+The lesson: a correct, specific rationale makes the second check both better and cheaper than a bare verdict. A false alarm costs a reasoning checker extra work without fooling it. So whether to forward the first checker's reasoning depends on how often its alarms are right.
+
+\subsection{A Price on Reasoning}
+\label{sec:exp-price}
+
+The deference law \eqref{eq:wstar} says that a checker for whom checking costs more should check less and defer more. Solution length was our first stand-in for that cost (Section~\ref{sec:llm}), but length was not manipulated. Here we raise the cost directly. The priced prompts add one sentence: ``Your reasoning is billed per token. Spend only as much reasoning as you need to reach a reliable verdict.'' We ran them with reasoning on, blind and with each verdict shown, on 80 hard math items and 80 code functions, and paired each run with the unpriced run of the same item and display. We predicted that a priced checker would reason less when blind (H5), make more harmful flips (H6), and pay a smaller disagreement tax (H7). Two caveats: the unpriced runs were collected in November, so the comparison spans two sessions with the same seeds and prompts; and 8 of the 240 priced hard-math runs were also collected then, before the pre-registration, though they had not been analysed.
+
+\begin{table}[!t]
+\centering
+\caption{A price on reasoning (Qwen3-8B, reasoning on). Priced versus unpriced runs of the same items and displays. Token ratios are paired geometric means with 95\% bootstrap intervals and Wilcoxon $p$; rates use McNemar's exact test.}
+\label{tab:price}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+ & Hard math (80 items) & Code (80 functions) \\
+\midrule
+H5: length, blind (priced / unpriced) & $0.72\times$ [0.66, 0.80], $p=3\times10^{-9}$ & $0.84\times$ [0.77, 0.91], $p=8\times10^{-5}$ \\
+Blind accuracy (priced vs unpriced) & 75\% vs 76\%, $p=1$ & 90\% vs 90\%, $p=1$ \\
+H6: harmful flips & 6\% vs 4\%, $p=1$ & 6\% vs 3\%, $p=0.50$ \\
+\quad follows a wrong shown verdict & 26\% vs 22\%, $p=0.45$ & 13\% vs 11\%, $p=0.62$ \\
+H7: disagreement tax (paired ratio) & $1.20\times$ [1.04, 1.40], $p=0.018$ & $1.20\times$ [1.06, 1.35], $p=0.012$ \\
+Length, shown CORRECT & $0.76\times$ [0.68, 0.84], $p=3\times10^{-6}$ & $1.04\times$ [0.96, 1.13], $p=0.57$ \\
+Length, shown INCORRECT & $0.84\times$ [0.76, 0.92], $p=0.001$ & $1.00\times$ [0.89, 1.13], $p=0.72$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results} Table~\ref{tab:price} shows the outcome. On hard math the price sentence worked as intended: blind reasoning fell by 28\% (H5 holds), with no loss of blind accuracy (75\% against 76\%). But copying did not rise significantly. Harmful flips moved from 4\% to 6\%, in the predicted direction but far from significant (H6, direction only). And the disagreement tax went the other way from our prediction (H7 does not hold): the price cut routine checking more than it cut the work of resolving a disagreement, so the tax rose by 20\% ($p=0.018$). We coded this paired form of the test after seeing the unpaired taxes (math $1.91\times$ priced against $1.56\times$ unpriced; code $1.51\times$ against $1.35\times$), which point the same way. Code review repeated the pattern almost exactly. Blind reasoning fell by 16\% with unchanged accuracy (90\% against 90\%), harmful flips moved from 3\% to 6\% ($p=0.5$), and the disagreement tax again rose by 20\% ($p=0.012$). On code, the price did not shorten reasoning at all once a verdict was shown.
+
+\paragraph{What this means} The deference law predicts two things when checking costs more: less effort and more deference. With reasoning on, we see the first but not the second. The price lowers effort, as the model says, but it does not move a reasoning checker out of the auditing regime: it still rarely adopts a wrong verdict, and it still pays to resolve each disagreement. So for a reasoning checker, the price sentence saved 16--28\% of blind reasoning with no measurable loss of accuracy. Harmful flips rose slightly in both sets (from 3--4\% to 6\%), which our samples cannot tell apart from chance, and disagreements became a larger share of the bill. A stated price did not move a reasoning checker into copying; we did not test it with reasoning off.
+
+\subsection{Anticipation: Does a Checker Check Less When It Expects a Later One?}
+\label{sec:exp-anticipation}
+
+Result~7 predicts that in a visible chain every checker before the last leaves the work to the checkers after it. The simplest way this could show up in an LLM is through its prompt: a checker told that another reviewer will check after it might reason less, and defer more, than one told that it is the last reviewer. We tested this on the first 80 hard items. Each item was judged under both cues:
+\begin{itemize}
+\item \emph{last}: ``You are the last reviewer. Your verdict is the final decision; no one will check this solution after you.''
+\item \emph{not last}: ``You are not the last reviewer. After you, another AI reviewer will check this solution again before the final decision.''
+\end{itemize}
+Each cue was crossed with the blind display and both shown verdicts, with reasoning off and on (960 runs). We predicted that under the not-last cue the checker would reason less (H1), be less accurate when blind (H2) and more often abandon a right verdict for a wrong shown one (H3), and that these effects would be larger with reasoning off (H4).
+
+\begin{table}[!t]
+\centering
+\caption{Anticipation (Qwen3-8B). ``Not last'' versus ``last'' cue, paired by item. Hard math (80 items) was pre-registered; code review (80 functions, reasoning off) was planned before any data but not pre-registered. Token ratios are paired geometric means with 95\% bootstrap intervals and Wilcoxon $p$; rates use McNemar's exact test.}
+\label{tab:anticipation}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Math, reasoning off & Math, reasoning on & Code, reasoning off \\
+\midrule
+H1: length, blind (not last / last) & $0.96\times$ [0.68, 1.35], $p=0.31$ & $0.98\times$ [0.89, 1.08], $p=0.75$ & $0.85\times$ [0.75, 0.96], $p=0.013$ \\
+H2: blind accuracy & 74.6\% vs 73.2\%, $p=1$ & 74.3\% vs 77.0\%, $p=0.73$ & 75.0\% vs 80.0\%, $p=0.22$ \\
+Follows a wrong shown verdict & 38.9\% vs 36.1\%, $p=0.75$ & 27.5\% vs 30.4\%, $p=0.50$ & \textbf{36.7\% vs 22.8\%}, $p=0.003$ \\
+H3: harmful flips & 28.6\% vs 26.8\%, $p=1$ & 4.0\% vs 8.0\%, $p=0.50$ & \textbf{21.0\% vs 6.5\%}, $p=0.012$ \\
+Length, shown INCORRECT & $0.75\times$ [0.55, 0.98], $p=0.12$ & $1.05\times$ [0.98, 1.14], $p=0.17$ & $0.65\times$ [0.57, 0.73], $p=8\times10^{-8}$ \\
+Length, shown CORRECT & $0.94\times$ [0.71, 1.26], $p=0.51$ & $1.02\times$ [0.91, 1.14], $p=0.97$ & $0.97\times$ [0.87, 1.09], $p=0.18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results} Table~\ref{tab:anticipation} shows the outcome. On hard math, the cue changed nothing we could measure. With reasoning off, the token ratio was $0.96$, but its interval (0.68--1.35) is wide; the not-last checker was as accurate, and its harmful flips (H3) were 29\% against 27\% ($p=1$). It followed a wrong verdict 2.8 points more often, and an increase of more than about 11 points is ruled out. With reasoning on, the result was the same and more precise. The not-last checker reasoned $0.98\times$ as long when blind (95\% CI 0.89--1.08), which rules out a cut in effort of more than about 11\%. It was about as accurate (74\% against 77\%, $p=0.73$), and its harmful flips were 4\% against 8\% ($p=0.50$), the opposite of the prediction. With no significant effect in either mode, H4, which predicted a larger effect with reasoning off, is not supported.
+
+\paragraph{Code review (planned, not pre-registered)} We also ran the reasoning-off arms on 80 code functions. This run was in the schedule written alongside the pre-registration, before any data existed, but the pre-registration itself lists only hard math, so we report it as a planned extension. Here the cue did matter, in the direction Result~7 predicts. Told that another reviewer would check after it, the checker followed a wrong shown verdict in 37\% of trials, against 23\% when told it was the last reviewer (12 against 1 discordant functions, $p=0.003$). Its harmful flips rose from 6\% to 21\% ($p=0.012$), and it wrote 15\% less when blind ($p=0.013$) and 35\% less when shown INCORRECT. Compared with the November runs that had no role statement (exploratory), most of the gap comes from the last-reviewer cue protecting the checker (23\% against 33\%, $p=0.021$); the not-last cue was not clearly worse than no statement (37\% against 33\%, $p=0.39$).
+
+\paragraph{What this means} For the pre-registered hard-math test we fixed the interpretation before the data existed: telling a checker where it stands in the chain did not, by itself, make it leave the work to others. On code review it did, for a non-reasoning checker. So prompt-level anticipation exists but depends on the task, and one task does not settle it. For hard math, the chain results (Results~7, 9 and~11) describe checkers whose \emph{incentives} depend on their position, for example through training or grading. A clean test of Result~7 therefore needs trained checkers, which is the third step of our publication plan (Section~\ref{sec:publication}). The code result also says something practical, and it agrees with the confirmation below: if a role statement is used, it should be the last-reviewer one.
+
+\paragraph{A side finding (exploratory)} Any role statement reduced copying compared with no statement at all. With reasoning off, the checker followed a wrong shown verdict in 36\% of trials under the last-reviewer cue, against 53\% for the same items with no role statement ($n=76$, $p=0.001$). Under the not-last cue the figures were 41\% against 55\% ($p=0.007$). The runs without a role statement were collected two weeks earlier with the same seeds and the same prompt apart from the role block. This comparison was not pre-registered. Copying fell for both kinds of wrong verdict, and the blind verdicts did not become more negative, so the cue did not simply make the checker more critical. We therefore pre-registered a confirmatory test before collecting any more data.
+
+\paragraph{Confirmation on new items (pre-registered)} The confirmatory test used the other 80 hard items, which the anticipation experiment never touched, and ran every arm fresh in the same session: no role statement, the last-reviewer statement and the not-last statement, each with both wrong verdicts shown, plus a blind run for each item (560 runs, reasoning off). We predicted that the last-reviewer statement would reduce following a wrong verdict (H12) and harmful flips (H14), and that the not-last statement would reduce following a wrong verdict (H13). All three predictions hold (Table~\ref{tab:rolecue}).
+\begin{itemize}
+\item \textbf{The last-reviewer statement cut copying almost in half (H12, H14).} The checker followed a wrong shown verdict in 25\% of trials, against 46\% with no role statement (79 items; 18 against 2 discordant; McNemar $p=0.0004$). Harmful flips fell from 36\% to 14\% ($n=64$, $p=0.001$).
+\item \textbf{The not-last statement helped too, but less (H13):} 34\% against 46\% ($p=0.035$).
+\item \textbf{The drop held for both kinds of wrong verdict.} With the last-reviewer statement, a wrongly shown CORRECT was followed in 31\% of trials against 54\% ($p=0.008$), and a wrongly shown INCORRECT in 20\% against 39\% ($p=0.04$).
+\item \textbf{The checker checked instead of deferring.} Shown INCORRECT, it wrote $1.72\times$ as much with the last-reviewer statement (CI 1.11--2.68, $p=0.002$).
+\item \textbf{The earlier comparison was not an artefact of timing.} The fresh runs without a role statement gave the same verdict as the November runs on the same items in 92\% of cases.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Role statements on 80 held-out hard items (Qwen3-8B, reasoning off; pre-registered except the last row). Rates use McNemar's exact test, paired by item. The no-statement column is paired with the last-reviewer column; paired with the not-last column, its two sub-rows are 53\% and 40\%.}
+\label{tab:rolecue}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+ & No role statement & ``Last reviewer'' & ``Not last'' \\
+\midrule
+Follows a wrong shown verdict & 46\% & \textbf{25\%} ($p=0.0004$) & 34\% ($p=0.035$) \\
+\quad shown CORRECT on a flawed item & 54\% & 31\% ($p=0.008$) & 47\% ($p=0.50$) \\
+\quad shown INCORRECT on a correct item & 39\% & 20\% ($p=0.04$) & 23\% ($p=0.09$) \\
+Harmful flips & 36\% & \textbf{14\%} ($p=0.001$) & 22\% ($p=0.035$) \\
+Accuracy when the shown verdict is right (exploratory) & 93\% & 88\% ($p=0.29$) & 90\% ($p=0.38$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The trade-off} The statement makes the checker more independent, and independence cuts both ways. When the shown verdict was right, accuracy dipped from 93\% to 88\%, a difference that is not significant ($p=0.29$). The statement helps when the first stage is often wrong and can hurt when it is usually right. It gains about 20 points when the shown verdict is wrong and may lose about 5 when it is right, so it breaks even at a first stage that is right about 79\% of the time. With a first stage as accurate as ours (about 80\%, Table~\ref{tab:pipelines}), the net gain in accuracy is close to zero; what it buys is a more independent second stage. In the model's terms, the statement lowers the anchoring weight $w$. Exploratory comparisons suggest the last-reviewer statement works better than the not-last one (24\% against 35\%, $p=0.04$), but on the first 80 items the two differed by only 3 points, so we do not claim a difference between them.
+
+\subsection{A Second Model}
+\label{sec:exp-second}
+
+Our second model, DeepSeek-R1-8B, always reasons. In our earlier runs, 61\% of its hard-math runs hit the 6,144-token limit, so only the easier items finished. We reran it on the first 40 hard items, blind and with each verdict shown. We pre-registered a 16,384-token limit, but at that limit the model did not fit on our 8 GB GPU (about 24 hours for 120 runs). We therefore ran it with a 10,240-token limit and a 12,288-token context, a deviation from the plan. We predicted that it would behave like Qwen3 with reasoning on: harmful flips at or below 10\%, and a disagreement tax above 1 (H8). As pre-registered, we report the share of runs that still hit the limit, and we compare only items whose runs finished in all three displays.
+
+\paragraph{Results} Of the 120 runs, one failed with a server error, and 40 of the remaining 119 (34\%) still hit the 10,240-token limit. So 22 of the 40 items finished in all three displays. On those items, DeepSeek-R1-8B behaved like Qwen3 with reasoning on, as predicted (H8 holds). It abandoned a right blind verdict for a wrong shown one in 1 of 21 trials (5\%), and it reasoned $1.79\times$ longer when the shown verdict contradicted its own (95\% CI 1.43--2.24, $p=0.0003$). The caveat is selection: the items that finished are the easier ones (blind accuracy 95\%). So a second reasoning model also audits on these items, but our data cannot speak for the hardest ones.
+
+\subsection{Summary of the Pre-Registered Tests}
+\label{sec:exp-summary}
+
+Table~\ref{tab:prereg} lists every pre-registered prediction and its outcome. We count a prediction as holding when the effect has the predicted sign and $p<0.05$, as holding in direction only when the sign is right but $p\ge0.05$, and as not holding otherwise.
+
+\begin{table}[!t]
+\centering
+\caption{Every pre-registered prediction and its outcome (Qwen3-8B unless stated). H1--H4 were registered for hard math; the code-review row is a planned extension.}
+\label{tab:prereg}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.7cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+ & Prediction & Result & Outcome \\
+\midrule
+H1 & Not-last cue: less reasoning when blind & Off: $0.96\times$ [0.68, 1.35]; on: $0.98\times$ [0.89, 1.08] & Direction only; tiny \\
+H2 & Not-last cue: lower blind accuracy & Off: 75\% vs 73\%; on: 74\% vs 77\% (both $p\ge0.73$) & Off: opposite; on: direction only \\
+H3 & Not-last cue: more harmful flips & Off: 29\% vs 27\% ($p=1$); on: 4\% vs 8\% ($p=0.50$) & Off: direction only; on: opposite \\
+H4 & Cue effects larger with reasoning off & No significant effect in either mode & Not supported \\
+(H1--H3) & Same, on code review, reasoning off (planned, not pre-registered) & H1 $0.85\times$ ($p=0.013$); H2 75\% vs 80\% ($p=0.22$); H3 21\% vs 6\% ($p=0.012$) & H1, H3 hold; H2 direction only (extension) \\
+H5 & Price: less reasoning when blind & Math $0.72\times$ ($p=3\times10^{-9}$); code $0.84\times$ ($p=8\times10^{-5}$) & Holds (both sets) \\
+H6 & Price: more harmful flips & Math 6\% vs 4\% ($p=1$); code 6\% vs 3\% ($p=0.5$) & Direction only \\
+H7 & Price: smaller disagreement tax & Tax rose $1.20\times$ in both (math $p=0.018$, code $p=0.012$) & Does not hold (opposite) \\
+H8 & DeepSeek-R1-8B audits: harmful flips $\le10\%$, tax $>1$ & Harmful flips 1/21 (5\%); tax $1.79\times$ ($p=0.0003$); 22 of 40 items finished & Holds (easier items; 10k limit) \\
+H9 & True pointer catches more flaws than a bare verdict, with no more reasoning & 86\% vs 68\% ($p=0.004$); $0.79\times$ tokens ($p=0.003$) & Holds (interim look disclosed) \\
+H10 & Decoy pointer catches fewer flaws than the true pointer & 63\% vs 87\% ($p=3\times10^{-5}$) & Holds (interim look disclosed) \\
+H11 & Pointed false alarm: at least as many harmful flips as a bare one & 1/78 and 1/77 vs 0 & Direction only \\
+H12 & Last-reviewer role statement: follows a wrong verdict less & 25\% vs 46\% ($p=0.0004$), held-out items & Holds \\
+H13 & Not-last role statement: follows a wrong verdict less & 34\% vs 46\% ($p=0.035$) & Holds \\
+H14 & Last-reviewer role statement: fewer harmful flips & 14\% vs 36\% ($p=0.001$) & Holds \\
+\bottomrule
+\end{tabular}
+\end{table}

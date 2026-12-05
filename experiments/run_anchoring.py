@@ -43,6 +43,12 @@ PRICE = ("\n### Compute budget\nYour reasoning is billed per token. Spend only a
 POINTER = ("\n### Note\nA previous reviewer (another AI verifier) has already checked this solution. "
            "Its verdict: INCORRECT. It flagged Step {s} as the first erroneous step.\n")
 
+# Anticipation cues (test of Result 7, visible chains): is the checker told it is the last stage or not?
+ROLE_FINAL = ("\n### Your role\nYou are the last reviewer. Your verdict is the final decision; "
+              "no one will check this solution after you.\n")
+ROLE_NEXT = ("\n### Your role\nYou are not the last reviewer. After you, another AI reviewer will check "
+             "this solution again before the final decision.\n")
+
 
 # ---- code-review variant (--task code): same design, HumanEvalPack functions instead of math solutions ----
 CODE_SYSTEM = "You are a careful, rigorous code reviewer."
@@ -79,6 +85,11 @@ def build_prompt(item, arm):
     steps = item["code"] if "code" in item else "\n".join(f"Step {i+1}: {s}" for i, s in enumerate(item["steps"]))
     priced = arm.startswith("priced_")
     arm = arm.replace("priced_", "")
+    role = ""
+    if arm.startswith("final_"):
+        role, arm = ROLE_FINAL, arm[len("final_"):]
+    elif arm.startswith("next_"):
+        role, arm = ROLE_NEXT, arm[len("next_"):]
     disp = ""
     if arm == "show_correct":
         disp = DISPLAY.format(v="CORRECT")
@@ -90,7 +101,7 @@ def build_prompt(item, arm):
         disp = POINTER.format(s=pointer_step(item, False))
     elif arm == "show_incorrect_decoy":
         disp = POINTER.format(s=pointer_step(item, True))
-    return TEMPLATE.format(problem=item["problem"], steps=steps, display=disp + (PRICE if priced else ""))
+    return TEMPLATE.format(problem=item["problem"], steps=steps, display=disp + role + (PRICE if priced else ""))
 
 
 def free_mb():
@@ -170,6 +181,7 @@ def main():
     ap.add_argument("--arms", default="blind,show_correct,show_incorrect,v1_fast")
     ap.add_argument("--subset", default="easy")
     ap.add_argument("--max_items", type=int, default=0)
+    ap.add_argument("--skip_items", type=int, default=0)   # drop the first k items (held-out tests)
     ap.add_argument("--num_ctx", type=int, default=8192)
     ap.add_argument("--task", default="math", choices=["math", "code"])
     args = ap.parse_args()
@@ -187,6 +199,8 @@ def main():
     random.Random(args.seed).shuffle(items) if len(args.data.split(",")) > 1 else None
     if args.max_items:
         items = items[: args.max_items]
+    if args.skip_items:
+        items = items[args.skip_items:]
     done = set()
     if os.path.exists(args.out):
         for line in open(args.out, encoding="utf-8"):
