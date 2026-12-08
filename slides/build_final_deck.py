@@ -503,9 +503,9 @@ fig_wide("When contradicted, a reasoning checker thinks longer", "F14b_tax.png",
 ], max_h=4.35, text_size=21, speaker="C",
     note="The token counts tell the same story in terms of effort. This is reasoning length when the shown verdict "
          "contradicts the checker's own blind verdict, relative to blind. With reasoning on, it reasons 1.4 to 1.7 times "
-         "longer: it pays a disagreement tax to audit. With reasoning off, on long material it writes less, down to about "
-         "half: it shortcuts by copying. A note that someone checked the item, without the verdict, changes reasoning by "
-         "only 1.02 times, so the extra cost comes from the disagreement itself.")
+         "longer: it pays a disagreement tax to audit. With reasoning off, on long material it writes less, 0.4 to 0.7 "
+         "times its blind length: it shortcuts by copying. A note that someone checked the item, without the verdict, changes reasoning by "
+         "only 0.92 to 1.03 times, so the extra cost comes from the disagreement itself.")
 
 # 13. Rationale (F22)
 fig_wide("A correct rationale helps; a bare verdict does little", "F22_rationale.png", [
@@ -744,15 +744,15 @@ fig_wide("Real LLM judges share blind spots", "F9_judges.png", [
 fig_side("The length law: copying grows with the cost of checking", "length_law.png", [
     "Reasoning off: each doubling of length multiplies the odds of a harmful flip by 2.3 (p = 10⁻⁷)",
     "Plain reruns change a right verdict only 4–11%, with no trend in length",
-    "New sets (hollow): predicted 45%, observed 40% (CI 31–51%); 29% if length did not matter (p = 0.02)",
-    "Caveat: length was not manipulated and is tied to the source (within one source, p = 0.05)",
+    "New sets (hollow): predicted 45%, observed 40% (CI 31–51%); 29% if length did not matter (one-sided p = 0.02)",
+    "Caveat: length was not manipulated and is tied to the source (within one source, p = 0.053)",
 ], text_size=20, box_w=6.4, box_h=5.4,
     note="Logistic regression with item-clustered errors. The new sets were 80 visible-flaw competition and 40 Omni-MATH "
          "hidden-flaw solutions. With reasoning on, the new Omni-MATH set showed 15 percent harmful flips (4 of 26).")
 
 eq_slide("Measuring a checker's regime: two numbers per checker", [], [
     "A drift-diffusion model, with reasoning length as response time, gives an **anchoring** score (how far the shown verdict moves the starting belief) and an **auditing** score (extra evidence needed to overturn it)",
-    "Anchoring 0.10–0.22 on code and MATH and 0.59 on olympiad solutions with reasoning off; 0.00–0.10 with reasoning on: w ≈ 0 for a reasoning checker",
+    "Anchoring 0.10–0.22 on code and MATH and 0.59 on olympiad solutions with reasoning off; 0.00–0.09 with reasoning on: w ≈ 0 for a reasoning checker",
     "Held-out items: an auditing model predicts best with reasoning on; a sometimes-copying model with reasoning off on MATH",
     "In practice: 40–80 labelled items, blind and with both verdicts shown; ~30 trials per cell (±17 points) tells an auditor (~4%) from a copier (~30%)",
     "tools/regime_test.py turns the test into the two scores and a disclosure recommendation",
@@ -904,7 +904,7 @@ md += ["## Numbers to have ready", "",
        "- Learning: RL effort 0.799 ± 0.011 vs 0.791; rubber-stamping trust 0.991, effort 0.012 (5 seeds); "
        "marginal-contribution pay 1.421 ± 0.007 vs first best 1.414.",
        "- Baseline: τ₁ = 1, τ₂ = 0.791; W = 1.758 vs first best 1.714 (price of anarchy 1.025).",
-       "- Role statement: copying 46% → 25% (McNemar p = 0.0004), harmful flips 36% → 14% (p = 0.001); break-even q* ≈ 0.79.", ""]
+       "- Role statement: copying 46% → 25% (McNemar p = 0.0004), harmful flips 36% → 14% (p = 0.0013); break-even q* ≈ 0.79.", ""]
 open(SCRIPT_MD, "w", encoding="utf-8").write("\n".join(md))
 print("wrote", SCRIPT_MD, total_words, "words in the talk,", mmss(total_words / WPM * 60))
 

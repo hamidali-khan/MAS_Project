@@ -2,7 +2,7 @@
 
 CS-6315 Multi-Agent Systems, Group 08. A 15-minute talk, then 15 minutes of questions.
 
-The script below is also in the speaker notes of each slide (PowerPoint Presenter View). It has 1901 words: about 13:35 at 140 words a minute, which leaves room for pauses and slide changes. Suggested split (reassign freely): Speaker A, slides 1–4 (question, related work, model); Speaker B, slides 5–9 (theory results and learning); Speaker C, slides 10–17 (LLM experiments and takeaways).
+The script below is also in the speaker notes of each slide (PowerPoint Presenter View). It has 1906 words: about 13:35 at 140 words a minute, which leaves room for pauses and slide changes. Suggested split (reassign freely): Speaker A, slides 1–4 (question, related work, model); Speaker B, slides 5–9 (theory results and learning); Speaker C, slides 10–17 (LLM experiments and takeaways).
 
 ## The talk
 
@@ -74,9 +74,9 @@ This is our main empirical finding. Blue is reasoning on, orange is reasoning of
 
 ### Slide 12. When contradicted, a reasoning checker thinks longer
 
-Speaker C · about 0:35 · ends at about 10:35
+Speaker C · about 0:40 · ends at about 10:35
 
-The token counts tell the same story in terms of effort. This is reasoning length when the shown verdict contradicts the checker's own blind verdict, relative to blind. With reasoning on, it reasons 1.4 to 1.7 times longer: it pays a disagreement tax to audit. With reasoning off, on long material it writes less, down to about half: it shortcuts by copying. A note that someone checked the item, without the verdict, changes reasoning by only 1.02 times, so the extra cost comes from the disagreement itself.
+The token counts tell the same story in terms of effort. This is reasoning length when the shown verdict contradicts the checker's own blind verdict, relative to blind. With reasoning on, it reasons 1.4 to 1.7 times longer: it pays a disagreement tax to audit. With reasoning off, on long material it writes less, 0.4 to 0.7 times its blind length: it shortcuts by copying. A note that someone checked the item, without the verdict, changes reasoning by only 0.92 to 1.03 times, so the extra cost comes from the disagreement itself.
 
 ### Slide 13. A correct rationale helps; a bare verdict does little
 
@@ -92,13 +92,13 @@ Result 7 predicts that a checker who expects someone after it will leave the wor
 
 ### Slide 15. Scorecard of the 14 pre-registered predictions
 
-Speaker C · about 0:25 · ends at about 12:30
+Speaker C · about 0:25 · ends at about 12:35
 
 Here is the honest scorecard of all fourteen pre-registered predictions. Seven hold. Two hold in direction only. One went the opposite way: a price on reasoning cut routine checking more than the work of resolving a disagreement, so disagreements became relatively more expensive. And the four anticipation predictions on hard math are not supported. Every deviation from the plan is reported in the paper.
 
 ### Slide 16. What should a pipeline designer do?
 
-Speaker C · about 0:55 · ends at about 13:25
+Speaker C · about 0:55 · ends at about 13:30
 
 So what should a pipeline designer do? First, expect a shown verdict to replace checking, not add to it. Second, measure the regime before deciding: a reasoning checker audits, a non-reasoning one copies. A small randomized test of 40 to 80 labelled items, judged blind and with both verdicts shown, tells them apart, and our tool does this. Third, prefer a blind panel graded partly on its own verdicts over a longer visible chain. Fourth, use the levers: when to show, set by the price of compute; how to grade; and what to show, such as a specific rationale or a role statement. In our pipeline test with a reasoning checker, hiding and accepting only if both accept caught 80 percent of hidden flaws, against 61 percent when shown, at similar accuracy.
 
@@ -192,4 +192,4 @@ Thank you. We are happy to take questions; we have backup slides for every proof
 - Regime: 4% (13 of 294) vs 29% (85 of 289) harmful flips, one-sided Fisher exact p = 5 × 10⁻¹⁷.
 - Learning: RL effort 0.799 ± 0.011 vs 0.791; rubber-stamping trust 0.991, effort 0.012 (5 seeds); marginal-contribution pay 1.421 ± 0.007 vs first best 1.414.
 - Baseline: τ₁ = 1, τ₂ = 0.791; W = 1.758 vs first best 1.714 (price of anarchy 1.025).
-- Role statement: copying 46% → 25% (McNemar p = 0.0004), harmful flips 36% → 14% (p = 0.001); break-even q* ≈ 0.79.
+- Role statement: copying 46% → 25% (McNemar p = 0.0004), harmful flips 36% → 14% (p = 0.0013); break-even q* ≈ 0.79.
