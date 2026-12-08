@@ -6,7 +6,7 @@ Learning agents play the game, and we compare where they settle with the equilib
 \subsection{Simulator and Baseline Setup}
 \label{sec:simsetup}
 
-The simulator plays the game one round at a time, exactly as in Section~\ref{sec:signals}. Each round draws the item's true quality $Y\sim\mathcal N(0,1)$, the shared blind spot $u$, each checker's own noise and the visibility coin. It forms the reports and the output and returns each checker's reward \eqref{eq:reward}. The pipeline's verdict is ``pass'' when its output is above zero, and it is correct when it has the same sign as $Y$. Table~\ref{tab:baseline} lists the baseline, which is the setup analysed in Section~\ref{sec:eqm}. Each learner chooses its effort before the visibility coin is tossed, as in the analysis. For every setting we report the efforts the learners settle on, the error and accuracy over 400,000 new rounds at those efforts, and the equilibrium; agreement between them is the test. The code (\texttt{src/ablations.py}) and an interactive browser simulator (\texttt{demo}) are in our repository.
+The simulator plays the game one round at a time as in Section~\ref{sec:signals}: each round draws the true quality $Y\sim\mathcal N(0,1)$, the shared blind spot, each checker's own noise and the visibility coin, and returns each checker's reward \eqref{eq:reward}. The pipeline's verdict is correct when its output has the same sign as $Y$. Learners choose their effort before the coin is tossed, as in the analysis. Table~\ref{tab:baseline} lists the baseline (the setup of Section~\ref{sec:eqm}). For every setting we compare the efforts the learners settle on, and the error and accuracy over 400,000 new rounds at those efforts, with the equilibrium. The code (\texttt{src/ablations.py}) and an interactive browser simulator (\texttt{demo}) are in our repository.
 
 \begin{table}[!t]
 \centering
@@ -35,7 +35,7 @@ Fig.~\ref{fig:learning}c shows that learners find what the deference law predict
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{F6_learning.png}
+\includegraphics[width=0.94\textwidth]{F6_learning.png}
 \caption{Learning in the two-checker game. (a) Best-response dynamics, gradient play and log-linear learning converge to the unique equilibrium. (b) Independent reinforcement learners recover the predicted efforts from sampled rewards. (c) When checker~2 also learns how much to trust the shown verdict, it learns to rubber-stamp.}
 \label{fig:learning}
 \end{figure}
@@ -43,25 +43,32 @@ Fig.~\ref{fig:learning}c shows that learners find what the deference law predict
 \subsection{Ablation Studies}
 \label{sec:ablation}
 
-Fig.~\ref{fig:ablations} shows studies A1--A6; each keeps the rest of the baseline fixed.
+Each study varies the parameters listed and keeps the rest of the baseline fixed. Table~\ref{tab:ablations} gives the numbers and the insight from each study, and Fig.~\ref{fig:ablations} plots A1--A6. In every study the learners move in the predicted direction and settle close to the equilibrium.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{F26_ablations.png}
+\includegraphics[width=0.92\textwidth]{F26_ablations.png}
 \caption{Ablation studies A1--A6. Lines: equilibrium; dots: independent reinforcement learners (mean $\pm$ s.d.; 3 seeds in A1--A3, 5 in A6, one per disclosure level in A5). (a) Checker~2's effort against disclosure \eqref{eq:tau2}. (b) Learned trust follows the deference law \eqref{eq:wstar}, and effort falls to zero once checker~2's cost reaches checker~1's. (c) Grading decides the direction of the effect ($\kappa_2=1.5\kappa_1$). (d) The accuracy a second blind checker adds shrinks as the shared blind spot grows. (e) The best disclosure follows \eqref{eq:rhostar}. (f) Total checking in a blind panel follows \eqref{eq:Tstar}; in a visible chain (squares) it stays at one checker's worth.}
 \label{fig:ablations}
 \end{figure}
 
-\paragraph{A1. Disclosure and anchoring} We vary $\rho$ from 0 to 1 and $w$ over 0.2, 0.5 and 0.8. The learned effort is within 0.01 of \eqref{eq:tau2} in all 15 settings (at full disclosure $0.803$, $0.498$ and $0.197$, against $0.800$, $0.500$ and $0.200$), and the measured error rises with disclosure as Result~3 predicts (at $w=0.5$, from $0.796$ to $1.049$; theory $0.800$ to $1.050$). \emph{Insight:} the more a checker anchors, the more its checking collapses when it is shown more often; with $w=0.8$, always showing cuts its effort by 80\%.
-
-\paragraph{A2. The relative cost of checking} We always show the verdict, let checker~2 learn both its effort and its trust $w$, and vary its cost from $0.25$ to $1.5$ times checker~1's (5,000 updates). The learned trust is $0.495$, $0.700$ and $0.857$ at relative costs $0.25$, $0.5$ and $0.75$, against the deference law's $0.500$, $0.707$ and $0.866$. At equal cost the learned trust is $0.967$ and the effort $0.032$; at $1.5$ they are $0.991$ and $0.008$. \emph{Insight:} deference is not a fixed trait; it rises with the relative cost of checking.
-
-\paragraph{A3. Grading} With a costlier checker~2 ($\kappa_2=1.5$), we vary $\alpha$ and $\rho$. Under own-verdict grading checker~2's effort falls from $0.822$ to $0.407$ as the verdict goes from hidden to always shown (theory $0.816$ to $0.408$); under a team reward it \emph{rises} from $0.007$ to $0.405$ (theory $0$ to $0.408$), as Result~5 predicts. \emph{Insight:} ``showing causes free-riding'' holds only under some reward schemes; grading is as much a design lever as visibility.
-
-\paragraph{A4. Shared blind spot} We vary $c$ from 0 to 1. As predicted, the learned efforts stay at $(1.00, 0.80)$, because no effort removes $c$, but what a second blind checker adds shrinks: from 4.7 accuracy points at $c=0$ ($75.0\%\to79.6\%$) to 1.9 points at $c=1$ ($69.7\%\to71.6\%$). \emph{Insight:} hiding the verdict buys independent effort, not independent errors.
-
-\paragraph{A5. The price of compute} With a rational checker~2, we train learners at 21 disclosure levels (one seed each) and compute the designer's loss for $\lambda$ from $0.15$ to $1.5$. The simulated best disclosure is $0$ for $\lambda\le0.25$, then $0.60$ at $\lambda=0.35$ (theory $0.628$), $0.90$ at $0.5$ ($0.906$), $0.95$ at $0.7$ ($0.988$), and $1$ for $\lambda\ge1$; the small gaps come from the $0.05$ grid and the flat loss near its best point. \emph{Insight:} the same pipeline should hide the verdict when errors are expensive and show it when compute is expensive.
-
-\paragraph{A6. Number of checkers and structure} We vary $N$ (2, 3 and 5), the structure and the grading (5 seeds, 3,000 updates of 4,096 rounds). In a blind panel the learned total is 0.998, 1.009 and 1.001 under a team reward (theory 1), 1.323, 1.740 and 2.650 with $\alpha=0.25$ (theory 1.323, 1.732 and 2.646), and 2.003, 3.006 and 5.005 under own-verdict grading (theory $N$). In a visible chain it stays between 0.996 and 1.006 in all six settings; a five-checker chain with $\alpha=0.25$ learns $(0.498, 0, 0, 0, 0.508)$, against the predicted $(0.5, 0, 0, 0, 0.5)$. With unequal costs and a team reward only the cheapest checker works (learned $0.994$, $0.008$, $0.001$), and a five-checker panel with the designer's weight $\alpha^*=0.042$ checks $1.420$, against the first best of $1.414$. \emph{Insight:} extra checkers add checking only in a blind panel where each has a stake in its own verdict; in a visible chain, extra stages add cost without scrutiny.
-
-\paragraph{A7. Learning settings} Varying the batch size (256 to 4,096 rounds) and the final exploration $\sigma$ (0.04 to 0.16), 3 seeds each, every setting ends within about 4\% of the equilibrium effort of checker~2. The largest batch is closest (0.3--1.1\%), and a wider final exploration also helps. \emph{Insight:} the agreement in A1--A6 is a property of the game, not of tuning.
+\begin{table}[!t]
+\centering
+\caption{Ablation studies: learned values against the equilibrium (in parentheses), and what each study shows.}
+\label{tab:ablations}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Study & What we vary & Learned (theory) & Insight \\
+\midrule
+A1. Disclosure and anchoring & $\rho$ from 0 to 1; $w=0.2, 0.5, 0.8$ & Effort within 0.01 of \eqref{eq:tau2} in all 15 settings; at full disclosure 0.803, 0.498, 0.197 (0.800, 0.500, 0.200). Error at $w=0.5$ rises from 0.796 to 1.049 (0.800 to 1.050), as Result~3 predicts & The more a checker anchors, the more its checking collapses; at $w=0.8$, always showing cuts it by 80\% \\
+A2. Relative cost of checking & Verdict always shown; checker~2 learns effort and trust; $\kappa_2/\kappa_1$ from 0.25 to 1.5 (5,000 updates) & Trust 0.495, 0.700, 0.857 at 0.25, 0.5, 0.75 (0.500, 0.707, 0.866). At equal cost, trust 0.967 and effort 0.032; at 1.5, 0.991 and 0.008 & Deference is not a fixed trait; it rises with the relative cost of checking \\
+A3. Grading & $\alpha$ and $\rho$, with $\kappa_2=1.5$ & Own-verdict grading: effort falls from 0.822 to 0.407 as $\rho$ goes from 0 to 1 (0.816 to 0.408). Team reward: it rises from 0.007 to 0.405 (0 to 0.408), as Result~5 predicts & ``Showing causes free-riding'' holds only under some reward schemes \\
+A4. Shared blind spot & $c$ from 0 to 1 & Efforts stay at (1.00, 0.80). A second blind checker adds 4.7 accuracy points at $c=0$ ($75.0\%\to79.6\%$) but 1.9 at $c=1$ ($69.7\%\to71.6\%$) & Hiding buys independent effort, not independent errors \\
+A5. Price of compute & $\lambda$ from 0.15 to 1.5; rational checker~2; 21 disclosure levels, one seed each & Best $\rho$: 0 for $\lambda\le0.25$; 0.60 at 0.35 (0.628); 0.90 at 0.5 (0.906); 0.95 at 0.7 (0.988); 1 for $\lambda\ge1$. Gaps come from the 0.05 grid and the flat loss near its minimum & Hide when errors are expensive, show when compute is expensive \\
+A6. Number of checkers and structure & $N=2,3,5$; panel or chain; grading (5 seeds, 3,000 updates of 4,096 rounds) & Panel totals: team reward 0.998, 1.009, 1.001 (1); $\alpha=0.25$: 1.323, 1.740, 2.650 (1.323, 1.732, 2.646); own grade 2.003, 3.006, 5.005 ($N$). Chain: 0.996--1.006 in all six settings; a five-checker chain with $\alpha=0.25$ learns $(0.498,0,0,0,0.508)$ against $(0.5,0,0,0,0.5)$. Unequal costs, team reward: only the cheapest works (0.994, 0.008, 0.001). Five-checker panel with $\alpha^*=0.042$: 1.420 (first best 1.414) & Extra checkers add checking only in a blind panel with a private stake; extra visible stages add cost, not scrutiny \\
+A7. Learning settings & Batch 256 to 4,096 rounds; final $\sigma$ 0.04 to 0.16; 3 seeds each & Every setting ends within about 4\% of checker~2's equilibrium effort; the largest batch is closest (0.3--1.1\%), and wider final exploration also helps & The agreement in A1--A6 is a property of the game, not of tuning \\
+\bottomrule
+\end{tabular}
+\end{table}

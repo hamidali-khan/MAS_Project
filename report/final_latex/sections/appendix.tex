@@ -1,7 +1,7 @@
 \section{Proofs}
 \label{app:proofs}
 
-Section~\ref{sec:eqm} gives the main step of each proof, and the full argument for Results~5 and~8. Here we add the remaining steps. Write $T=\tau_1+\tau_2$. Shown, the output's error is $e_s=c+(1-w)^2/\tau_2+w^2/\tau_1$; hidden, $e_b=c+1/T$. Checker~1's own error is $c+1/\tau_1$, and checker~2's is $\rho\,e_s+(1-\rho)(c+1/\tau_2)$, because when it is shown the verdict its report is the output. For a rational checker~2, $w=\tau_1/T$ and $e_s=e_b$. Completing the square in $w$ gives
+Section~\ref{sec:eqm} gives the main step of each proof, and the full argument for Results~5, 8 and~10. Here we add the remaining steps. Write $T=\tau_1+\tau_2$. Shown, the output's error is $e_s=c+(1-w)^2/\tau_2+w^2/\tau_1$; hidden, $e_b=c+1/T$. Checker~1's own error is $c+1/\tau_1$, and checker~2's is $\rho\,e_s+(1-\rho)(c+1/\tau_2)$, because when it is shown the verdict its report is the output. For a rational checker~2, $w=\tau_1/T$ and $e_s=e_b$. Completing the square in $w$ gives
 \begin{equation}
 \frac{(1-w)^2}{\tau_2}+\frac{w^2}{\tau_1}=\frac1T+D\,(w-w^\circ)^2,\qquad w^\circ=\frac{\tau_1}{T},\quad D=\frac1{\tau_1}+\frac1{\tau_2}.
 \label{eq:square}
@@ -44,9 +44,6 @@ Suppose the later checkers together bring the final precision to $\max(S,1/\sqrt
 
 \subsection*{Result 9}
 For a weight pattern $(w_k)$, $v_k=(1-w_k)\sqrt\kappa+w_k^2v_{k-1}\ge\min_w[(1-w)\sqrt\kappa+w^2v_{k-1}]=\sqrt\kappa-\kappa/(4v_{k-1})$, attained at $w=\sqrt\kappa/(2v_{k-1})$. This lower map is increasing in $v_{k-1}$, so by induction from $v_1=\sqrt\kappa$: if $v_k\ge\sqrt\kappa(k+1)/(2k)$, then $v_{k+1}\ge\sqrt\kappa-\sqrt\kappa\,k/(2(k+1))=\sqrt\kappa(k+2)/(2(k+1))$. The weights $w_k=(k-1)/k$ attain the bound, so it is tight. Two blind checkers graded on their own verdicts reach $\sqrt\kappa/2$, which is below the bound for every $N$. $\square$
-
-\subsection*{Result 10}
-The condition $(1-w)/\sqrt{1+\theta}<1/2-w^2$ needs $1/2-w^2>0$, that is $w<1/\sqrt2$, and then gives \eqref{eq:thetastar}. The ratio $(1-w)/(1/2-w^2)$ is smallest at $w=1-1/\sqrt2$, where it equals $1.707$, so $\min_w\theta^*=1.707^2-1=1.914$. $\square$
 
 \subsection*{Result 11}
 (a) Let $k$ be the last checker that works, so the final precision is $S_k$, and suppose $S_k>\kappa_k^{-1/2}$. If checker $k$ instead stops at $S'=\max(S_{k-1},\kappa_k^{-1/2})<S_k$, later checkers never lower precision, so its loss is at most $c+1/S'+\kappa_k(S'-S_{k-1})$. This is strictly below its equilibrium loss $c+1/S_k+\kappa_k(S_k-S_{k-1})$, because $1/S+\kappa_kS$ rises for $S>\kappa_k^{-1/2}$, a contradiction. So $S_N\le\kappa_k^{-1/2}\le\kappa_{\min}^{-1/2}<1/\sqrt{\lambda\kappa_{\min}}=T^{\mathrm{FB}}$ when $\lambda<1$.
