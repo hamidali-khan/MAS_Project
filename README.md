@@ -7,7 +7,7 @@ AI systems now use large language models (LLMs) to check the work of other LLMs,
 
 We model this as a Stackelberg game. A designer chooses what each checker sees, how many checkers to use and how each is graded. Each checker then chooses how much reasoning effort to spend. We solve the game for two and for N checkers, compute the equilibria with four learning rules (including multi-agent reinforcement learning), run ablation studies over every parameter, and test the predictions with pre-registered randomized experiments on real LLMs.
 
-**Final report:** [`report/Final_Report_Group08.pdf`](report/Final_Report_Group08.pdf) &nbsp;·&nbsp; **Final slides:** [`slides/Final_Slides_Group08.pdf`](slides/Final_Slides_Group08.pdf) &nbsp;·&nbsp; **Interactive simulator:** [`demo/verification_game_simulator.html`](demo/verification_game_simulator.html) (download and open in a browser; works offline)
+**Final report:** [`report/Final_Report_Group08.pdf`](report/Final_Report_Group08.pdf) &nbsp;·&nbsp; **Final slides:** [`slides/Final_Slides_Group08.pdf`](slides/Final_Slides_Group08.pdf) ([PowerPoint with speaker notes](slides/Final_Slides_Group08.pptx)) &nbsp;·&nbsp; **Interactive simulator:** [`demo/verification_game_simulator.html`](demo/verification_game_simulator.html) (download and open in a browser; works offline)
 Deliverable 1 versions: [`report/Deliverable1_Report_Group08.pdf`](report/Deliverable1_Report_Group08.pdf), [`slides/Deliverable1_Slides_Group08.pdf`](slides/Deliverable1_Slides_Group08.pdf)
 
 ## Main results
@@ -33,7 +33,7 @@ Deliverable 1 versions: [`report/Deliverable1_Report_Group08.pdf`](report/Delive
 
 ```
 report/        Final report (PDF) and its LaTeX source in final_latex/ (IEEEtran); Deliverable 1 report and source
-slides/        Final slides (PDF, and an offline HTML deck with speaker notes: N toggles notes); Deliverable 1 slides
+slides/        Final slides (PPTX with speaker notes, and PDF) and the scripts that build them; Deliverable 1 slides
 demo/          Interactive simulator (single offline HTML file) and its source and tests
 src/           Game model, equilibrium solvers, learning dynamics, ablations and analyses
 experiments/   Randomized-display experiments on local LLMs (via Ollama)
