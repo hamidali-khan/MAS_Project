@@ -1,64 +1,78 @@
-\section{Discussion: Consequences, Scenarios and Limits}
+\section{Discussion: Insights, Scenarios and Limits}
 \label{sec:discussion}
 
-\subsection{What Happens in Practice, and What to Do}
-\label{sec:scenarios}
+\subsection{How the Evidence Fits Together}
+\label{sec:fit}
 
-Table~\ref{tab:scenarios} turns the results into concrete situations that pipeline designers face today. For each one it says what our evidence predicts, what we recommend, and which result supports the claim. Theory-only claims are marked as such.
+Table~\ref{tab:map} links each result to its simulation test and to the real-LLM evidence, where there is any. Four insights come out of it.
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
-\caption{Scenarios, consequences and recommendations. ``Evidence'' names the result or experiment the row rests on.}
-\label{tab:scenarios}
+\caption{Each result, its test by simulation, and the evidence from real LLMs.}
+\label{tab:map}
 \scriptsize
 \renewcommand{\arraystretch}{1.1}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.2cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{6.6cm}}
 \toprule
-Scenario & What happens & What to do & Evidence \\
+Result & Simulation & Real LLMs \\
 \midrule
-A reasoning checker is shown an earlier verdict (e.g.\ an AI code-review verify stage) & It audits: few harmful flips (4\%), but 1.4--1.7$\times$ more reasoning whenever the shown verdict disagrees with its own & Hide the first verdict. Accept only if both blind checks accept when the first stage rarely raises false alarms; otherwise let the blind second checker decide & Table~\ref{tab:llm}, Sec.~\ref{sec:llm} \\
-\addlinespace
-A low-effort or non-reasoning checker is shown an earlier verdict on long material (proofs, long diffs) & It copies: up to 58\% harmful flips on olympiad solutions, with much shorter output; copying grows with length & Once it has seen the verdict, do not count it as an independent check; force reasoning on, or keep it blind & Sec.~\ref{sec:llm}, deference law \eqref{eq:wstar} \\
-\addlinespace
-The same checker must see the earlier verdict (for cost or workflow reasons) & One sentence, ``You are the last reviewer; your verdict is the final decision'', cut copying of a wrong verdict from 46\% to 25\% and harmful flips from 36\% to 14\% (pre-registered, held-out items); accuracy on right verdicts dipped 93\%$\to$88\% (n.s.) & Add the statement when the first stage is often wrong; with a first stage right about 80\% of the time it breaks even on accuracy but buys independence & Sec.~\ref{sec:exp-anticipation}, Table~\ref{tab:rolecue} \\
-\addlinespace
-The first checker's reasoning can be forwarded with its verdict & A correct, specific pointer raises catches (68\%$\to$86\%) with 21\% less reasoning; a wrong pointer removes the gain (63\%, no better than a bare verdict) and costs more reasoning & Forward a specific rationale only when the first stage's alarms are usually right & Result~10, Sec.~\ref{sec:exp-rationale} \\
-\addlinespace
-Checkers are told to save reasoning tokens & A reasoning checker reasons 16--28\% less when blind, with no measurable loss of accuracy; harmful flips rose only slightly (3--4\% to 6\%, not significant; pre-registered); disagreements cost relatively more (tax $+20\%$) & A token budget is a reasonable way to save compute on a reasoning checker; expect disagreements to take a larger share of the bill & Sec.~\ref{sec:exp-price} \\
-\addlinespace
-More review stages are added to a visible chain & Theory: the total checking stays at one checker's worth; earlier stages leave the work to later ones. On real LLMs, telling a checker that another comes later changed nothing on hard math (pre-registered); on code review a not-last checker copied wrong verdicts more often than a last-reviewer one (37\% against 23\%; planned extension). & Add blind checkers with a stake in their own verdict instead of more visible stages; if you add a role statement, use the last-reviewer one & Results~7, 9, 11; Sec.~\ref{sec:exp-anticipation} \\
-\addlinespace
-Verifier teams are trained with RL on their own verdict plus a length penalty & Simulation: the trained second checker learns to rubber-stamp (trust 0.99, effort near zero) & Reward the pipeline's outcome instead; in simulation this restores the first-best effort & Sec.~\ref{sec:sim}, ablation A2 \\
-\addlinespace
-A panel of LLM judges is built for evaluation & Shared blind spots: 8 judges are worth 1.95 independent ones, and the panel stops improving at 3 & Use about three diverse judges; drop the ones whose Shapley share does not pay for their compute & Sec.~\ref{sec:exp-judges}, Fig.~\ref{fig:coop} \\
-\addlinespace
-The designer must set a disclosure policy under a compute budget & Theory, rational checker with equal costs: hide when an error costs more than four checks ($\lambda\le1/4$), show part of the time in between, show when compute is expensive. Strong anchoring widens the hiding range & Measure $\lambda$ and the checker's regime, then use \eqref{eq:rhostar} & Result~4, ablation A5 \\
+1: one equilibrium, learnable & all four rules converge & -- \\
+2: crowd-out and deference laws & A1: 15/15 within 0.01; A2: 0.700 vs 0.707 & reasoning off: flips rise with length ($\times2.3$ odds per doubling), predicted new items (40\% vs 45\%); price cuts effort 16--28\% without significantly more copying (reasoning on) \\
+3: showing costs accuracy & A1: error rises with $\rho$ & mixed: hiding catches more hidden flaws (80\% vs 61\%), similar accuracy (85.9\% vs 83.7\%) \\
+4, 5: best disclosure; grading & A5: 0.90 vs 0.906; A3: both signs & -- \\
+6--8: panel vs chain & A6: within 1\%; chain stays at 1 & 8 judges worth 1.95; best panel stops at 3 \\
+7, 11(c): anticipation & A6: middle stages idle & cue: no effect on hard math; on code, not-last copies more (37\% vs 23\%; planned extension) \\
+10: rationale vs verdict & -- & true pointer 68\%$\to$86\% with $0.79\times$ reasoning; decoy removes the gain \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The one test every team should run} The regime of a checker is not a fixed property of the model. The same weights audit or copy depending on whether they reason, and copying grows with the length of what is checked. So before choosing what to show a checker, a team should run a small randomized test on 40--80 labelled items: judge each blind and with both possible verdicts shown, and compare. With about 30 trials per cell, a 95\% interval is roughly $\pm17$ points: enough to tell an auditing checker (about 4\% harmful flips) from a copying one (about 30\%), but not finer differences. Our tool \texttt{tools/regime\_test.py} turns such a test into an anchoring score, an auditing score and a disclosure recommendation.
+\begin{enumerate}
+\item \textbf{Visibility turns checking into a public good.} A shown verdict gives the next checker part of the answer for free, so it checks less (Result~2), and accuracy falls even for a rational checker (Result~3). In our pipeline test with a reasoning second checker, hiding the verdict and accepting only when both checks accept caught 80\% of hidden flaws against 61\% when shown, at 3\% less compute (Table~\ref{tab:pipelines}).
+\item \textbf{The regime, not the model, is the unit of analysis.} The same weights audit with reasoning on ($w\approx0$) and copy with it off ($w$ large on long material). So $w$ is a property of how a checker is run, and the design rule must follow a measurement of it. The main gap between model and data is timing: the model fixes effort before the verdict is seen, but a reasoning LLM spends more after a contradiction. This is consistent with both the auditing regime and the reversed H7.
+\item \textbf{Structure matters more than size.} A visible chain buys one checker's worth of checking however long it is (Results~7, 11), and anchored chains have an accuracy floor that two blind checkers beat (Result~9). Shared blind spots then cap what blind checkers add: eight real judges are worth fewer than two independent ones. Prompt tests of the chain logic are mixed: no effect on hard math, more copying on code.
+\item \textbf{The designer has four levers.} Disclosure trades accuracy for compute (Result~4). Grading decides who checks (Results~5, 6), and paying marginal contributions removes free-riding. The content shown matters too: a specific, correct rationale is a complement, a bare verdict a substitute (Result~10). On real LLMs, one role statement is a cheap lever on $w$.
+\end{enumerate}
+
+\subsection{What Happens in Practice, and What to Do}
+\label{sec:scenarios}
+
+\begin{table}[!t]
+\centering
+\caption{Scenarios, consequences and recommendations.}
+\label{tab:scenarios}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{1.1cm}}
+\toprule
+Scenario & What happens & What to do & Evidence \\
+\midrule
+Reasoning checker shown an earlier verdict & audits: 4\% harmful flips, 1.4--1.7$\times$ reasoning when contradicted & hide; accept only if both blind checks accept, unless the first stage raises many false alarms & Tab.~\ref{tab:llm}, \ref{tab:pipelines} \\
+Non-reasoning checker shown a verdict on long material & copies: up to 58\% harmful flips, much shorter output & do not count it as independent; turn reasoning on or keep it blind & Sec.~\ref{sec:llm} \\
+Checker must see the verdict & ``last reviewer'' sentence: copying 46\%$\to$25\%; right-verdict accuracy 93\%$\to$88\% (n.s.) & use it when the first stage is right less than about 79\% of the time & Tab.~\ref{tab:rolecue} \\
+First checker's reasoning can be forwarded & correct pointer: 68\%$\to$86\% caught, 21\% less reasoning; wrong pointer: no gain & forward a specific rationale only if its alarms are usually right & E4 \\
+Checkers told to save tokens & 16--28\% less blind reasoning, no measurable accuracy loss & a token budget is a reasonable saving; flips 3--4\%$\to$6\% (n.s.), disagreements cost 20\% more & E2 \\
+More stages added to a visible chain & theory: total stays at one checker's worth; LLMs: no cue effect on hard math (pre-registered); on code, a not-last checker copied more (planned extension) & add blind checkers, each graded partly on its own verdict & R7, R9, E1 \\
+RL on own verdict plus length penalty & simulated checker rubber-stamps (trust 0.99) & pay marginal contributions & A2 \\
+Panel of LLM judges & 8 judges worth 1.95; gains stop at 3 & about three diverse judges; prune by Shapley share & Fig.~\ref{fig:coop} \\
+Disclosure under a compute budget & theory (rational checker): hide if $\lambda\le1/4$, partial between, show if $\lambda\ge1$ & measure $\lambda$ and the regime, then use \eqref{eq:rhostar} & R4, A5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scenarios} turns the results into situations that pipeline designers face today. Since the regime is not fixed by the model, the first step is to measure it: judge 40--80 labelled items blind and with both verdicts shown. About 30 trials per cell (a 95\% interval of roughly $\pm17$ points) tell an auditor (about 4\% harmful flips) from a copier (about 30\%). Our tool \texttt{tools/regime\_test.py} turns such a test into an anchoring score, an auditing score and a disclosure recommendation.
 
 \subsection{Limitations and Threats to Validity}
 \label{sec:limits}
 
 \begin{itemize}
-\item \textbf{Models.} Most of our LLM evidence comes from one 8B open-weight model, Qwen3-8B. The second model, DeepSeek-R1-8B, is also 8B and only reasons, and on our 8 GB GPU its hardest items did not finish within the token limit we could afford. We have not yet tested frontier models, whose reasoning-effort settings are the industrial version of our switch.
-\item \textbf{Displays and cues are text, not incentives.} We change what the checker is told, not what it is paid. A prompt that says reasoning is billed, or that another reviewer comes later, is a weaker manipulation than a real reward. Our theory is about incentives, so a null result for a prompt does not refute it for trained checkers. The RL results cover that case only in simulation.
-\item \textbf{The first stage is templated.} The shown verdict is a fixed sentence, not a real first checker's output. This is what makes the effect causal, but real first-stage outputs differ in tone, length and correlation with the truth.
-\item \textbf{Effort is not precision.} In the model, effort is the precision of a checker's signal. On LLMs we measure tokens, which we treat as the visible sign of effort, not as the same thing.
-\item \textbf{Model assumptions.} The core model uses a continuous quality score, quadratic loss and linear compute costs. The chain result needs equal costs and checkers who can see how much checking a report contains. Results~9 and~11 show what changes when these fail.
-\item \textbf{Sample sizes.} Each cell has tens to a few hundred trials. We report confidence intervals and exact tests, and some effects, such as length within a single problem source, are suggestive rather than settled.
+\item \textbf{Models.} Most LLM evidence comes from one 8B open-weight model; the second is also 8B, and its hardest items did not finish. Frontier models are untested.
+\item \textbf{Prompts, not incentives.} We change what a checker is told, not what it is paid, so a null result for a prompt (E1 on hard math) does not refute the theory for trained checkers.
+\item \textbf{Templated first stage; tokens as effort.} The shown verdict is a fixed sentence, which makes its effect causal but differs from real outputs; and we measure tokens, the visible sign of effort, not precision itself.
+\item \textbf{Assumptions and sample sizes.} The model uses a continuous score, quadratic loss and linear costs; the chain result needs equal costs and visible effort (Results~9 and~11 relax these). Cells have tens to a few hundred trials, so some effects are suggestive rather than settled.
 \end{itemize}
 
 \subsection{Path to Publication}
 \label{sec:publication}
 
-The project already has the three parts a strong paper needs: a game-theoretic model with proved results, simulations that match it, and randomized experiments on real models, with the final round pre-registered. To turn it into a submission for a main multi-agent or machine-learning venue, we plan five steps.
-\begin{enumerate}
-\item \textbf{Frontier models.} Repeat the regime, price and anticipation tests on two or three frontier models through their APIs, using each provider's reasoning-effort setting as the switch. This tests whether the regime split holds where industry actually operates.
-\item \textbf{Real pipelines.} Replace the templated first verdict with real first-stage outputs, for example a cheap model's review of real pull requests, so that the shown verdict carries its natural correlation with the truth.
-\item \textbf{Incentives, not prompts.} Fine-tune small checkers with reinforcement learning under own-verdict and pipeline rewards, in panels and chains, and measure whether learned free-riding appears as the theory and our simulations predict. This closes the gap between the MARL results and real LLMs.
-\item \textbf{Theory.} Characterise chains with unequal costs (Result~11 gives only bounds), extend the model to binary verdicts with correlated errors, and treat partial disclosure as an information-design problem.
-\item \textbf{Scale and replication.} A larger pre-registered replication with more items per cell and a second problem domain.
-\end{enumerate}
+For a main venue we plan to (1) repeat the tests on frontier models, using their reasoning-effort settings as the switch; (2) use real first-stage outputs, such as a cheap model's review of real pull requests; (3) train small checkers with RL under own-verdict and pipeline rewards to test learned free-riding on real LLMs; (4) extend the theory to unequal-cost chains, binary verdicts and information design; and (5) run a larger pre-registered replication in a second domain.

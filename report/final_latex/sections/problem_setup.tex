@@ -1,19 +1,16 @@
 \section{Problem Setup}
 \label{sec:setup}
 
-This section states the game. We first describe the players, what they observe and what they choose. We then give their utility functions, the solution concept and the update rules the players use when they learn. We end with the cooperative layer. Section~\ref{sec:eqm} then solves the game, and Section~\ref{sec:sim} tests the solution by simulation.
+This section states the game: players, actions and timing; what each checker observes; utilities; the solution concept; and the update rules used for learning. We start with two checkers and extend to $N$ in Section~\ref{sec:nplayers}. Table~\ref{tab:notation} lists the notation.
 
 \subsection{Players, Actions and Timing}
 \label{sec:players}
 
-We start with two checkers and extend to $N$ checkers in Section~\ref{sec:nplayers}. Table~\ref{tab:notation} lists the notation.
-
 \begin{itemize}
-\item \textbf{Designer $D$ (leader).} The designer runs the pipeline. It chooses the \emph{disclosure probability} $\rho\in[0,1]$, the probability that checker~2 is shown checker~1's verdict. With $N$ checkers it also chooses the structure (a blind panel or a visible chain), the number of checkers $N$ and the grading weight $\alpha_i$ of each checker.
-\item \textbf{Checkers $i=1,\dots,N$ (followers).} Each checker is an LLM verifier. It chooses its \emph{effort} $\tau_i\ge 0$, which stands for how much it reasons, at cost $\kappa_i\tau_i$. Here $\kappa_i$ is the price of one unit of checking, for example the token price or a length penalty in training.
+\item \textbf{Designer (leader).} It chooses the \emph{disclosure probability} $\rho\in[0,1]$: how often checker~2 is shown checker~1's verdict. With $N$ checkers it also chooses the structure (blind panel or visible chain), the number of checkers $N$ and each checker's grading weight $\alpha_i$.
+\item \textbf{Checkers (followers), $i=1,\dots,N$.} Each checker is an LLM verifier. It chooses its \emph{effort} $\tau_i\ge 0$, how much it reasons, at cost $\kappa_i\tau_i$, where $\kappa_i$ is the price of one unit of checking (a token price, or a length penalty in training).
 \end{itemize}
-
-The game has three stages. First, the designer commits to a design. Second, the checkers see the design and choose their efforts. They know $\rho$ but not whether this particular item will be shown, so effort is chosen before the visibility coin is tossed. Third, an item arrives, each checker reads it and reports, and the pipeline outputs a final verdict.
+The game has three stages. (1) The designer commits to a design. (2) The checkers see the design and choose their efforts at the same time, without seeing each other's effort. They know $\rho$ but not whether this item will be shown, so effort is chosen before the visibility coin is tossed. The anchoring weight $w$ is a fixed behavioural type, not a choice; a rational checker~2 instead uses the Bayesian weight, computed from the equilibrium efforts. (3) An item arrives, each checker reads it and reports, and the pipeline outputs a verdict.
 
 \begin{table}[!t]
 \centering
@@ -25,13 +22,11 @@ The game has three stages. First, the designer commits to a design. Second, the 
 Symbol & Meaning \\
 \midrule
 $Y$ & true quality of the item (the verdict is ``pass'' if $Y>0$) \\
-$u$ & shared blind spot, $u\sim\mathcal N(0,c)$; the part of the error all checkers share \\
+$u$ & shared blind spot, $u\sim\mathcal N(0,c)$: the part of the error all checkers share \\
 $\varepsilon_i$ & checker $i$'s own noise, $\varepsilon_i\sim\mathcal N(0,1/\tau_i)$ \\
-$\tau_i$ & effort (precision) of checker $i$; stands for reasoning compute \\
-$\kappa_i$ & cost of one unit of effort for checker $i$ \\
-$\rho$ & probability that checker~2 sees checker~1's verdict \\
-$w$ & anchoring weight checker~2 puts on a shown verdict \\
-$\alpha_i$ & grading weight: share of checker $i$'s loss that is its own error \\
+$\tau_i$, $\kappa_i$ & effort (precision) of checker $i$, and the cost of one unit of effort \\
+$\rho$, $w$ & probability that checker~2 sees checker~1's verdict, and the weight (trust) it puts on it \\
+$\alpha_i$ & grading weight: the share of checker $i$'s loss that is its own error \\
 $\lambda$ & designer's price of compute relative to errors \\
 $e_i$, $e$ & mean squared error of checker $i$'s report and of the pipeline's output \\
 \bottomrule
@@ -46,97 +41,71 @@ Each item has a true quality $Y$. Checker $i$ receives a noisy reading
 X_i = Y + u + \varepsilon_i,\qquad u\sim\mathcal N(0,c),\qquad \varepsilon_i\sim\mathcal N(0,1/\tau_i),
 \label{eq:signal}
 \end{equation}
-where $u$ and the $\varepsilon_i$ are independent. The term $u$ is the \emph{shared blind spot}: it is the same for every checker, and no amount of effort removes it. The term $\varepsilon_i$ is the checker's own noise, and more effort makes it smaller.
+with $u$ and the $\varepsilon_i$ independent. The \emph{shared blind spot} $u$ is the same for every checker, and no effort removes it. The own noise $\varepsilon_i$ shrinks as effort grows, so effort $\tau_i$ is the precision of the reading. We also call it \emph{checking}, call its cost \emph{compute}, and measure it in tokens for LLMs.
 
-Checker~1 reports $m_1=X_1$. With probability $\rho$, checker~2 is shown $m_1$. It then reports $m_2=(1-w)X_2+w\,m_1$, and its report is the final output, $\hat y=m_2$. This matches real pipelines, where the last stage's verdict is what the pipeline returns. The \emph{anchoring weight} $w\in[0,1]$ is how much checker~2 leans on the shown verdict, and we measure it on real models in Section~\ref{sec:llm}. With probability $1-\rho$, checker~2 does not see $m_1$, reports $m_2=X_2$, and the designer pools the two reports by their precision, $\hat y=(\tau_1m_1+\tau_2m_2)/(\tau_1+\tau_2)$. We also study a \emph{rational} checker~2, which uses the Bayesian weight $w=\tau_1/(\tau_1+\tau_2)$. For a rational checker any harm from showing the verdict comes only through effort, not through bias. A checker that copies may also add noise of its own, a term with variance $\nu\ge0$ that we call \emph{copying noise}. It adds $\rho\nu$ to the error, and we set $\nu=0$ unless we say otherwise.
+Checker~1 reports $m_1=X_1$. With probability $\rho$, checker~2 is shown $m_1$ and reports $m_2=(1-w)X_2+w\,m_1$, and its report is the output, $\hat y=m_2$, as in real pipelines where the last stage decides. The \emph{anchoring weight} $w\in[0,1]$ is how much it leans on the shown verdict. With probability $1-\rho$ it reports $m_2=X_2$, and the designer pools the two reports by precision, $\hat y=(\tau_1m_1+\tau_2m_2)/(\tau_1+\tau_2)$. A \emph{rational} checker~2 uses the Bayesian weight $w=\tau_1/(\tau_1+\tau_2)$; for it, showing can do harm only through effort. A copying checker may add noise of its own (\emph{copying noise}, variance $\nu$), which adds $\rho\nu$ to the error; we set $\nu=0$ unless stated.
 
-These choices give closed-form errors. When the verdict is shown, the error of the output is
+When the verdict is shown, the output's error is $\hat y-Y=u+(1-w)\varepsilon_2+w\varepsilon_1$. The three terms are independent, so the mean squared error is the sum of their variances:
 \begin{equation}
-e_{\mathrm{shown}}=c+\frac{(1-w)^2}{\tau_2}+\frac{w^2}{\tau_1},
+e_{\mathrm{shown}}=c+\frac{(1-w)^2}{\tau_2}+\frac{w^2}{\tau_1}.
 \label{eq:eshown}
 \end{equation}
-and when it is hidden, the pooled output has error $e_{\mathrm{blind}}=c+1/(\tau_1+\tau_2)$. The pipeline's expected error is $e=\rho\,e_{\mathrm{shown}}+(1-\rho)\,e_{\mathrm{blind}}$.
+When it is hidden, pooling adds the precisions, so $e_{\mathrm{blind}}=c+1/(\tau_1+\tau_2)$. The pipeline's expected error is $e=\rho\,e_{\mathrm{shown}}+(1-\rho)\,e_{\mathrm{blind}}$.
 
 \subsection{Utility Functions}
 \label{sec:utility}
 
-Each checker wants to be right and does not want to spend compute. Checker $i$'s loss, the negative of its utility, is
+Each checker wants to be right and does not want to spend compute. Checker $i$'s loss (its negative utility) is
 \begin{equation}
 L_i=\alpha_i\,e_i+(1-\alpha_i)\,e+\kappa_i\tau_i,
 \label{eq:loss}
 \end{equation}
-where $e_i$ is the error of its own report and $e$ the error of the pipeline's output. The grading weight $\alpha_i$ says how the checker is rewarded. With $\alpha_i=1$, \emph{own-verdict grading}, each checker is scored on its own verdict. This is how LLM judges are usually trained and evaluated. With $\alpha_i=0$, a \emph{team reward}, all checkers share the score of the final output.
-
-The designer cares about accuracy and the total compute bill:
+where $e_i$ is the error of its own report. With $\alpha_i=1$, \emph{own-verdict grading}, each checker is scored on its own verdict, as LLM judges usually are. With $\alpha_i=0$, a \emph{team reward}, all share the score of the final output. The designer cares about accuracy and the total compute bill:
 \begin{equation}
-W=e+\lambda\sum_i\kappa_i\tau_i .
+W=e+\lambda\sum_i\kappa_i\tau_i ,
 \label{eq:welfare}
 \end{equation}
-The designer evaluates $W$ at the efforts the checkers will actually choose, not at the efforts it would like them to choose. This is what makes the designer a Stackelberg leader.
+evaluated at the efforts the checkers will actually choose. This is what makes the designer a Stackelberg leader.
 
 \subsection{Solution Concept}
 \label{sec:solution}
 
-We use a \emph{Stackelberg equilibrium}. For each design, the checkers play a Nash equilibrium: no checker can lower its own loss \eqref{eq:loss} by changing its effort alone. The designer then picks the design whose equilibrium gives the lowest $W$. As a benchmark we compute the \emph{first best}, the efforts a single planner would choose to minimise $W$ directly, and the price of anarchy $\mathrm{PoA}=W(\text{equilibrium})/W(\text{first best})$.
-
-This is a game and not one optimisation problem, for three reasons. First, each checker minimises its own loss, and that loss depends on how much the other checkers check, so the answer is a set of best responses to each other. Second, the equilibrium is in general not what a planner would choose, and that gap, too little checking or too much, is what we study. Third, the designer optimises over the checkers' equilibrium, which is a bilevel problem whose lower level is a game. In the simplest case, two checkers who are both graded only on their own verdict, checker~1's best effort does not depend on checker~2, so the interaction runs one way. Once checkers care about the final output ($\alpha_i<1$), or see each other's work in a chain, every checker's best effort depends on the others.
+We use a \emph{Stackelberg equilibrium}. For each design the checkers play a Nash equilibrium (no checker can lower its loss \eqref{eq:loss} by changing its effort alone), and the designer picks the design whose equilibrium gives the lowest $W$. As a benchmark, the \emph{first best} is the efforts and pooling rule a planner would choose to minimise $W$ directly, and the price of anarchy is $\mathrm{PoA}=W(\text{equilibrium})/W(\text{first best})$. Where equilibria are not unique they share the same total effort, hence the same $W$, so the PoA is well defined. Checkers weigh a unit of compute at~1 against errors, and the designer at~$\lambda$; so $\lambda<1$ means the designer wants more checking than a single checker would buy.
 
 \subsection{Decision Update Rules}
 \label{sec:update}
 
-We compute equilibrium strategies with four update rules. They range from rules that use the loss functions directly to a rule that only sees sampled rewards. In each, $t$ counts update steps.
-
-\paragraph{Best-response dynamics} The checkers take turns. At each step one checker moves to its best effort against the others' current efforts:
-\begin{equation}
-\tau_i^{t+1}=\arg\min_{\tau\ge0} L_i(\tau,\tau_{-i}^{t}).
-\end{equation}
-
-\paragraph{Gradient play} Every checker takes a small step that lowers its own loss, and effort is kept positive by a small floor:
-\begin{equation}
-\tau_i^{t+1}=\max\!\Big(\tau_i^{t}-\eta\,\frac{\partial L_i}{\partial \tau_i}\big(\tau^{t}\big),\;10^{-4}\Big),
-\end{equation}
-with step size $\eta=0.02$.
-
-\paragraph{Log-linear learning} Efforts lie on a grid. At each step one randomly chosen checker revises, picking effort $a$ with probability
-\begin{equation}
-\Pr(\tau_i^{t+1}=a)\propto\exp\!\big(-\beta\,L_i(a,\tau_{-i}^{t})\big),
-\end{equation}
-so better efforts are chosen more often, and the noise falls as $\beta$ grows.
-
-\paragraph{Multi-agent reinforcement learning} This rule models how LLM checkers are trained. Each checker $i$ is an independent learner with a Gaussian policy over its log effort, $\log\tau_i=\mu_i+\sigma z$ with $z\sim\mathcal N(0,1)$. It never sees the model or the other checkers' rewards. In each update it plays a batch of $B$ simulated rounds and receives the sampled reward
+We compute equilibria with four update rules; $t$ counts update steps.
+\begin{itemize}
+\item \textbf{Best-response dynamics.} Checkers take turns moving to their best effort against the others' current efforts, $\tau_i^{t+1}=\arg\min_{\tau\ge0} L_i(\tau,\tau_{-i}^{t})$.
+\item \textbf{Gradient play.} Every checker takes a small step down its own loss, with a floor that keeps effort positive:
+\[
+\tau_i^{t+1}=\max\big(\tau_i^{t}-\eta\,\partial L_i/\partial \tau_i,\;10^{-4}\big),\qquad \eta=0.02.
+\]
+\item \textbf{Log-linear learning.} Efforts lie on a grid. One random checker revises at each step, picking effort $a$ with probability proportional to $\exp(-\beta\,L_i(a,\tau_{-i}^{t}))$; the noise falls as $\beta$ grows.
+\item \textbf{Multi-agent reinforcement learning.} This models how LLM checkers are trained. Each checker is an independent learner with a Gaussian policy over its log effort, $\log\tau_i=\mu_i+\sigma z$ with $z\sim\mathcal N(0,1)$, and never sees the model or the others' rewards. Each update plays a batch of $B$ simulated rounds with sampled reward
 \begin{equation}
 r_i=-\big[\alpha_i(m_i-Y)^2+(1-\alpha_i)(\hat y-Y)^2\big]-\kappa_i\tau_i ,
 \label{eq:reward}
 \end{equation}
-whose expectation is $-L_i$. It then moves its policy mean along the REINFORCE gradient estimate~\cite{williams1992simple}
+whose expectation is $-L_i$, and moves the policy mean along the REINFORCE gradient estimate~\cite{williams1992simple}:
 \begin{equation}
 \mu_i\leftarrow\mu_i+\eta_t\,\mathrm{Adam}\!\left(\frac{1}{B\sigma}\sum_{b=1}^{B}\big(r_i^{(b)}-\bar r_i\big)z_i^{(b)}\right),
 \label{eq:reinforce}
 \end{equation}
-where $\bar r_i$ is the batch mean, used as a baseline to reduce noise, and the Adam optimiser rescales the step. The exploration $\sigma$ and the step size $\eta_t$ shrink over training. In one variant checker~2 also learns its anchoring weight $w$ through a second Gaussian policy on $\mathrm{logit}\,w$, which lets us ask whether a trained checker chooses to copy.
+where the batch mean $\bar r_i$ is a baseline that reduces noise, and $\sigma$ and $\eta_t$ shrink over training. In one variant checker~2 also learns its anchoring weight $w$ (a Gaussian policy on $\mathrm{logit}\,w$), so we can ask whether a trained checker chooses to copy.
+\end{itemize}
 
 \subsection{N Checkers: Blind Panel or Visible Chain}
 \label{sec:nplayers}
 
-With $N$ checkers the designer chooses between two structures.
-\begin{itemize}
-\item In a \emph{blind panel}, all $N$ checkers read the item in parallel without seeing each other, and the designer pools their reports. The pipeline error is $e=c+1/T$, where $T=\sum_j\tau_j$ is the total checking. This is a simultaneous game, and we solve it for its Nash equilibrium.
-\item In a \emph{visible chain}, checker $k$ sees the report of checker $k-1$ and moves after it, and the last report is the output. We assume each report is the Bayesian combination of everything before it, so that a checker can tell how much checking the report it is shown already contains. This is a sequential game, and we solve it by backward induction (subgame-perfect equilibrium).
-\end{itemize}
-The losses are those of \eqref{eq:loss}, with each checker's own error and the pipeline's error computed for the chosen structure.
+In a \emph{blind panel}, all $N$ checkers read the item in parallel and the designer pools their reports, so $e=c+1/T$ with total checking $T=\sum_j\tau_j$; this is a simultaneous game, solved for its Nash equilibrium. In a \emph{visible chain}, checker $k$ sees the report of checker $k-1$, and the last report is the output. Each report is the Bayesian combination of everything before it, so a checker can tell how much checking the report it is shown contains; this is a sequential game, solved by backward induction (subgame-perfect equilibrium).
 
 \subsection{Cooperative Layer: Panel Formation and Cost Sharing}
 \label{sec:coop}
 
-The designer also chooses \emph{which} LLM judges to place on a blind panel. We model this as a cooperative game with transferable utility over a set $\mathcal J$ of real judges.
-\begin{itemize}
-\item \textbf{Coalition value.} $v(S)$ is the balanced accuracy that panel $S\subseteq\mathcal J$ reaches with the best rule for combining its verdicts. We estimate it on real verdicts, fitting the rule on half of the problems and testing it on the other half. An empty panel guesses, so $v(\emptyset)=0.5$.
-\item \textbf{Opportunity cost.} The panel's compute bill is $C(S)=\sum_{i\in S}\kappa_i\bar\tau_i$, where $\bar\tau_i$ is judge $i$'s usual effort, so the net value of the panel is $v(S)-\lambda C(S)$.
-\item \textbf{Cost sharing: the Shapley value.} Judge $i$ receives
+The designer also chooses \emph{which} real LLM judges to place on a blind panel, a cooperative game with transferable utility over a set $\mathcal J$ of judges. The value $v(S)$ of a panel $S$ is the balanced accuracy it reaches with the best rule for combining its verdicts (fitted on half of the problems and scored on the other half), with $v(\emptyset)=0.5$. Judge $i$'s fair share is its Shapley value, its average marginal contribution over all orders in which the panel could be built:
 \begin{equation}
-\phi_i=\sum_{S\subseteq\mathcal J\setminus\{i\}}\frac{|S|!\,(|\mathcal J|-|S|-1)!}{|\mathcal J|!}\big[v(S\cup\{i\})-v(S)\big],
+\phi_i=\sum_{S\subseteq\mathcal J\setminus\{i\}}\frac{|S|!\,(|\mathcal J|-|S|-1)!}{|\mathcal J|!}\big[v(S\cup\{i\})-v(S)\big].
 \end{equation}
-its average marginal contribution over all orders in which the panel could be built. We use it in two ways. To prune a panel, we keep judge $i$ only if $\phi_i\ge\lambda\kappa_i\bar\tau_i$, that is, only if it pays for its own compute. To design rewards, paying each checker its marginal contribution to the pipeline's accuracy, divided by $\lambda$, turns the effort game into one whose potential is the designer's loss $W$ (up to the factor $1/\lambda$)~\cite{marden2013distributed}. In our model that potential is convex, so every equilibrium then minimises $W$ and no checker free-rides.
-\end{itemize}
-
-With the game defined, Section~\ref{sec:eqm} solves it, Section~\ref{sec:sim} tests the solution by simulation, and Section~\ref{sec:exp} tests its predictions on real LLM checkers.
+We use it in two ways. The Shapley values sum to $v(\mathcal J)-0.5$. Because $v$ is measured, it need not be superadditive, so we use $\phi_i$ as a fairness index rather than claim a core allocation. To prune a panel, a heuristic rule keeps judge $i$ only if $\phi_i\ge\lambda\kappa_i\bar\tau_i$, with accuracy and compute in the same units and $\bar\tau_i$ its usual effort: it must pay for its own compute. To design rewards, we pay each checker its marginal contribution to the pipeline's accuracy, divided by $\lambda$ (a ``wonderful life'' payment; unlike the Shapley value, it need not balance the budget). Its loss is then $\kappa_i\tau_i-(e_{-i}-e)/\lambda$, where $e_{-i}$, the error without it, does not depend on its effort, so every checker's loss moves exactly with $W/\lambda$: the designer's loss becomes the potential~\cite{marden2013distributed}. On a blind panel that potential is convex, so every equilibrium minimises $W$ and no checker free-rides.
