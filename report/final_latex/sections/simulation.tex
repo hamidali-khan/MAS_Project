@@ -35,8 +35,8 @@ Fig.~\ref{fig:learning}c shows that learners find what the deference law predict
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.94\textwidth]{F6_learning.png}
-\caption{Learning in the two-checker game. (a) Best-response dynamics, gradient play and log-linear learning converge to the unique equilibrium. (b) Independent reinforcement learners recover the predicted efforts from sampled rewards. (c) When checker~2 also learns how much to trust the shown verdict, it learns to rubber-stamp.}
+\includegraphics[width=\textwidth]{F6_learning.png}
+\caption{Learning in the two-checker game. (a) Best-response dynamics, gradient play and log-linear learning converge to the unique equilibrium. (b) Independent reinforcement learners recover the predicted efforts (dotted lines) from sampled rewards. (c) When checker~2 also learns how much to trust the shown verdict, it learns to rubber-stamp.}
 \label{fig:learning}
 \end{figure}
 
@@ -47,7 +47,7 @@ Each study varies the parameters listed and keeps the rest of the baseline fixed
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{F26_ablations.png}
+\includegraphics[width=\textwidth]{F26_ablations.png}
 \caption{Ablation studies A1--A6. Lines: equilibrium; dots: independent reinforcement learners (mean $\pm$ s.d.; 3 seeds in A1--A3, 5 in A6, one per disclosure level in A5). (a) Checker~2's effort against disclosure \eqref{eq:tau2}. (b) Learned trust follows the deference law \eqref{eq:wstar}, and effort falls to zero once checker~2's cost reaches checker~1's. (c) Grading decides the direction of the effect ($\kappa_2=1.5\kappa_1$). (d) The accuracy a second blind checker adds shrinks as the shared blind spot grows. (e) The best disclosure follows \eqref{eq:rhostar}. (f) Total checking in a blind panel follows \eqref{eq:Tstar}; in a visible chain (squares) it stays at one checker's worth.}
 \label{fig:ablations}
 \end{figure}

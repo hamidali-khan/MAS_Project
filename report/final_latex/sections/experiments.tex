@@ -39,7 +39,7 @@ We used the public verdicts of eight LLM judges on 50,000 Llama-3.1-70B solution
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.74\textwidth]{F9_cooperative_shapley.png}
+\includegraphics[width=\textwidth]{F9_cooperative_shapley.png}
 \caption{The cooperative panel game on eight real LLM judges. (a) The best panel's accuracy stops improving after three judges, while under independence it would keep rising. (b) Shapley shares of the panel value, actual and under independence.}
 \label{fig:coop}
 \end{figure}
@@ -51,7 +51,7 @@ One switch decides how the same model behaves (Fig.~\ref{fig:llm}). With reasoni
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.86\textwidth]{F14_difficulty_trap.png}
+\includegraphics[width=\textwidth]{F14_difficulty_trap.png}
 \caption{The same model with reasoning on and off, ordered by solution length (Qwen3-8B). (a) How often it abandons its own correct verdict for a wrong shown one; black ticks show plain reruns of the blind prompt. (b) Reasoning length when the shown verdict disagrees, relative to blind: above 1 the model audits and pays a tax, below 1 it free-rides. Cells marked $\dagger$ were collected after the length law was fitted.}
 \label{fig:llm}
 \end{figure}
@@ -90,8 +90,8 @@ To test Result~10 (``Proposition~12'' in the pre-registration), with reasoning o
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.76\textwidth]{F22_rationale.png}
-\caption{Rationale versus verdict (Qwen3-8B, reasoning on, 160 hard math items). (a) Share of flawed solutions caught under each display, with 95\% Wilson intervals. (b) Paired reasoning-length ratios with 95\% bootstrap intervals and Wilcoxon $p$-values.}
+\includegraphics[width=\textwidth]{F22_rationale.png}
+\caption{Rationale versus verdict (Qwen3-8B, reasoning on, 160 hard math items). (a) Share of flawed solutions caught under each display, with 95\% Wilson intervals; ``+ true step'' and ``+ decoy step'' add to the bare verdict INCORRECT a pointer to the true first wrong step or to a valid step. (b) Paired reasoning-length ratios with 95\% bootstrap intervals and Wilcoxon $p$-values.}
 \label{fig:rationale}
 \end{figure}
 

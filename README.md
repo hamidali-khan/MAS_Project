@@ -51,6 +51,7 @@ Key files in `src/`:
 | `npanel.py` | N-checker game: blind panel and visible chain, closed forms, N-agent RL |
 | `learning.py` | Best response, gradient play, log-linear learning, multi-agent REINFORCE |
 | `ablations.py`, `figures_compact.py` | Ablation studies of the baseline simulation, and the six-panel ablation figure of the report |
+| `figures_report.py` | Redraws the seven report figures at full text width from saved results |
 | `verify_theory.py`, `verify_theory_edges.py` | Numerical checks of every theoretical result |
 | `binary_game.py`, `ddm.py`, `robustness.py` | Binary-verdict game, sequential-sampling checker, robustness checks |
 | `analysis_weaver.py`, `coop_shapley.py`, `weaver_visibility.py` | Real-judge error overlap and the cooperative panel game (Shapley values) |
@@ -74,6 +75,7 @@ python data/download_data.py        # ProcessBench, Weaver MATH-500 verdicts, Hu
 | N-checker game and multi-agent RL | `python src/npanel.py 5` | ~5 min |
 | Ablation studies | `python src/ablations.py`, then `python src/figures_compact.py` | ~4 min |
 | Theory figures | `python src/figures_theory.py`, `python src/figures_extra.py` | ~1 min |
+| Report figures (full width) | `python src/figures_report.py marl` (learning runs, once), then `python src/figures_report.py` | ~2 min |
 | Real-judge overlap and cooperative panel game | `python src/analysis_weaver.py`, `python src/coop_shapley.py` | < 1 min |
 | LLM experiment analysis (uses `results/*.jsonl`) | `python src/analysis_llm2.py`, `python src/analysis_trap.py`, `python src/analysis_controls.py` | < 1 min each |
 | Final-round pre-registered tests and figures | `python src/analysis_final.py`, `python src/figures_final.py` | ~2 min |
