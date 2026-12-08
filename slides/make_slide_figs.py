@@ -1,193 +1,142 @@
-"""Slide figures for the final presentation: large fonts, two main colors, no gradients.
+"""Slide figures for the final presentation, taken from the report's own figure code.
 
-Reads saved results only (no new experiments). Writes PNGs to slides/figs/.
-Usage: python slides/make_slide_figs.py
+Every chart on the slides is drawn by src/figures_report.py, the script that draws the report's
+figures, so the slides and the report show the same figures with the same data, colours and
+wording. Multi-panel figures are also cut into single panels or rows, so each can be shown large
+on a slide. Two slide-only charts (role statements, length law) have no figure in the report;
+they are drawn here in the same style from the saved results.
+
+Reads saved results only (no new experiments). F6 needs the cached learning runs
+(results/fig_report_marl.npz; build once with  python src/figures_report.py marl).
+Usage: python slides/make_slide_figs.py        Writes PNGs to slides/figs/.
 """
 import json, os, sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
+from matplotlib.transforms import Bbox
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..")
-RES = os.path.join(ROOT, "results")
+SRC = os.path.join(HERE, "..", "src")
+RES = os.path.join(HERE, "..", "results")
 OUT = os.path.join(HERE, "figs")
 os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, SRC)
+import figures_report as FR  # noqa: E402  (sets the report's rcParams)
 
-NAVY, ORANGE, GRAY, INK, LIGHT = "#1F3A68", "#D9622B", "#8C9196", "#222222", "#E6E8EB"
-FS = (8.4, 5.0)
-FONT = "Calibri" if any("calibri" in f.lower() for f in font_manager.findSystemFonts()) else "DejaVu Sans"
-plt.rcParams.update({
-    "font.family": FONT, "font.size": 20, "axes.titlesize": 22, "axes.labelsize": 21,
-    "xtick.labelsize": 18, "ytick.labelsize": 18, "legend.fontsize": 18,
-    "axes.edgecolor": "#555555", "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
-    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": LIGHT,
-    "grid.linewidth": 1.0, "axes.axisbelow": True, "lines.linewidth": 3.2, "legend.frameon": False,
-    "savefig.dpi": 220, "savefig.bbox": "tight", "figure.facecolor": "white", "axes.facecolor": "white",
-})
-A = json.load(open(os.path.join(RES, "ablations.json")))
-NP = json.load(open(os.path.join(RES, "npanel.json")))
-TR = json.load(open(os.path.join(RES, "trap.json")))
-SH = json.load(open(os.path.join(RES, "shapley.json")))
+DPI = 250
+_cap = {}
 
 
-def save(fig, name):
-    fig.savefig(os.path.join(OUT, name)); plt.close(fig); print("wrote", name)
+def _capture(fig, name):  # replaces FR.save: keep the figure instead of writing it
+    _cap["fig"] = fig
 
 
-def end_label(ax, x, y, text, color, dy=0):
-    ax.annotate(text, (x, y), xytext=(10, dy), textcoords="offset points", color=color, fontsize=19, va="center", fontweight="bold")
+FR.save = _capture
 
 
-# 1. Crowd-out: checker 2's effort against disclosure (theory lines, learner dots)
-fig, ax = plt.subplots(figsize=FS)
-rr = np.linspace(0, 1, 201)
-for w, col in [(0.2, GRAY), (0.5, ORANGE), (0.8, NAVY)]:
-    ax.plot(rr, np.sqrt(1 - rr * w * (2 - w)), color=col)
-    rows = [r for r in A["disclosure"] if r["w"] == w]
-    ax.plot([r["rho"] for r in rows], [r["learned_t2"] for r in rows], "o", color=col, ms=11, mec="white", mew=1.5)
-    end_label(ax, 1.0, np.sqrt(1 - w * (2 - w)), f"w = {w}", col)
-ax.set(xlabel="how often the verdict is shown, ρ", ylabel="checker 2's effort, τ₂", ylim=(0, 1.08), xlim=(-0.02, 1.18))
-ax.text(0.02, 0.08, "lines: equilibrium     dots: learning agents", color=INK, fontsize=17, transform=ax.transAxes)
-save(fig, "crowdout.png")
-
-# 2. Deference law: learned trust against relative cost
-fig, ax = plt.subplots(figsize=FS)
-kk = np.linspace(0.2, 1.6, 300)
-ax.plot(kk, np.minimum(1, np.sqrt(kk)), color=NAVY)
-ax.plot([r["k2"] for r in A["cost"]], [r["learned_w"] for r in A["cost"]], "o", color=ORANGE, ms=12, mec="white", mew=1.5)
-ax.set(xlabel="checker 2's cost of checking ÷ checker 1's", ylabel="weight put on the shown verdict", ylim=(0.3, 1.08))
-ax.text(0.62, 0.62, "theory: min(1, √(κ₂/κ₁))", color=NAVY, fontsize=19, fontweight="bold")
-ax.text(1.12, 0.9, "learned by RL", color=ORANGE, fontsize=19, fontweight="bold")
-save(fig, "deference.png")
-
-# 3. Best disclosure against the price of compute
-fig, ax = plt.subplots(figsize=FS)
-ll = np.linspace(0.1, 1.6, 600)
-s = 1 / np.sqrt(ll) - 1
-cf = np.where(ll <= 0.25, 0, np.where(ll >= 1, 1, (1 - s ** 2) / (1 - ll * s ** 2)))
-ax.axvspan(0.1, 0.25, color="#F1F2F4", zorder=0); ax.axvspan(1.0, 1.6, color="#F1F2F4", zorder=0)
-ax.plot(ll, cf, color=NAVY)
-D = A["designer"]["by_lambda"]
-ax.plot([r["lam"] for r in D], [r["sim_rho_star"] for r in D], "o", color=ORANGE, ms=12, mec="white", mew=1.5)
-ax.text(0.175, 0.5, "hide", ha="center", fontsize=21, color=INK, fontweight="bold")
-ax.text(0.62, 0.42, "show part\nof the time", ha="center", fontsize=21, color=INK, fontweight="bold")
-ax.text(1.3, 0.5, "always show", ha="center", fontsize=21, color=INK, fontweight="bold")
-ax.set(xlabel="price of compute relative to errors, λ", ylabel="best disclosure, ρ*", xlim=(0.1, 1.6), ylim=(-0.04, 1.06))
-ax.text(1.58, 0.06, "line: closed form   dots: learning agents", ha="right", fontsize=16, color=INK)
-save(fig, "disclosure.png")
-
-# 4. Panel vs chain: total checking against the number of checkers
-fig, ax = plt.subplots(figsize=FS)
-Ns = np.arange(1, 6)
-for a, col, lab, yl in [(1.0, NAVY, "panel, own-verdict grading", 4.55), (0.25, ORANGE, "panel, mixed grading", 2.25), (0.0, GRAY, "panel, team reward", 0.55)]:
-    ax.plot(Ns, np.sqrt(Ns ** 2 * a + 1 - a), color=col, label="_")
-    pts = [r for r in NP["rl"] if r["case"] == "equal costs" and r["alpha"] == a]
-    ax.plot([r["N"] for r in pts], [r["learned_total_mean"] for r in pts], "o", color=col, ms=11, mec="white", mew=1.5)
-    ax.plot([], [], color=col, marker="o", ms=10, label=lab)
-ch = [r for r in NP["rl"] if r["case"] == "visible chain"]
-ax.plot(Ns, np.ones(5), color=INK, ls="--", lw=2.6)
-ax.plot([r["N"] for r in ch], [r["learned_total_mean"] for r in ch], "s", color=INK, mfc="white", ms=11, mew=2)
-ax.plot([], [], color=INK, ls="--", marker="s", mfc="white", ms=10, mew=2, label="visible chain, any grading")
-ax.legend(loc="upper left", fontsize=18)
-ax.set(xlabel="number of checkers, N", ylabel="total checking (x one checker)", xticks=[1, 2, 3, 4, 5], xlim=(0.8, 5.2), ylim=(0, 5.5))
-save(fig, "panel_chain.png")
-
-# 5. Regime: harmful flips, reasoning on vs off (discovery sets, ordered by length)
-C = TR["cells"]
-cells = [("HumanEval / code", "code"), ("MATH / visible", "MATH\nvisible flaw"), ("MATH / hidden", "MATH\nhidden flaw"), ("OlympiadBench / hidden", "Olympiad\nhidden flaw")]
-on = [100 * C[f"{c} · thinking"]["harmful"] for c, _ in cells]
-off = [100 * C[f"{c} · thinking off"]["harmful"] for c, _ in cells]
-fig, ax = plt.subplots(figsize=FS)
-x = np.arange(len(cells)); w = 0.38
-b1 = ax.bar(x - w / 2, on, w, color=NAVY, label="reasoning on")
-b2 = ax.bar(x + w / 2, off, w, color=ORANGE, label="reasoning off")
-for xs, vals in ((x - w / 2, on), (x + w / 2, off)):
-    for xi, v in zip(xs, vals):
-        ax.text(xi, v + 1.5, f"{v:.0f}%", ha="center", va="bottom", fontsize=19, color=INK)
-ax.set(xticks=x, ylabel="abandons a correct verdict (%)", ylim=(0, 68))
-ax.set_xticklabels([l for _, l in cells])
-ax.legend(loc="upper left")
-ax.text(3.45, 64, "longer solutions →", ha="right", fontsize=17, color=GRAY)
-save(fig, "regime_flips.png")
-
-# 6. Regime: reasoning length when the shown verdict disagrees (x blind)
-on_e = [C[f"{c} · thinking"]["effort_disagree"] for c, _ in cells]
-off_e = [C[f"{c} · thinking off"]["effort_disagree"] for c, _ in cells]
-fig, ax = plt.subplots(figsize=FS)
-ax.bar(x - w / 2, on_e, w, color=NAVY, label="reasoning on")
-ax.bar(x + w / 2, off_e, w, color=ORANGE, label="reasoning off")
-ax.axhline(1, color=INK, lw=2)
-for xs, vals in ((x - w / 2, on_e), (x + w / 2, off_e)):
-    for xi, v in zip(xs, vals):
-        ax.text(xi, v + 0.03, f"{v:.1f}×", ha="center", va="bottom", fontsize=19, color=INK)
-ax.set(xticks=x, ylabel="reasoning when contradicted ÷ blind", ylim=(0, 2.45))
-ax.set_xticklabels([l for _, l in cells])
-ax.legend(loc="upper left", ncol=2)
-save(fig, "regime_tax.png")
-
-# 7. Length law: harmful flips (reasoning off) against prompt length, new items hollow
-order = sorted({v["cell"] for v in C.values()}, key=lambda c: C[f"{c} · thinking off"]["mean_prompt_tokens"])
-fig, ax = plt.subplots(figsize=FS)
-for c in order:
-    v = C[f"{c} · thinking off"]; L = v["mean_prompt_tokens"]; h = 100 * v["harmful"]; lo, hi = [100 * t for t in v["harmful_ci"]]
-    ax.plot([L, L], [lo, hi], color=ORANGE, lw=2, alpha=0.6)
-    ax.plot(L, h, "o", ms=14, color=ORANGE, mfc="white" if v["heldout"] else ORANGE, mew=2.5)
-    ax.plot(L, 100 * v["chance"], "_", ms=22, mew=3, color=INK)
-ax.set(xlabel="solution length (prompt tokens)", ylabel="abandons a correct verdict (%)", ylim=(0, 80), xlim=(200, 1080))
-ax.plot([], [], "o", ms=12, color=ORANGE, label="sets used to fit the law")
-ax.plot([], [], "o", ms=12, color=ORANGE, mfc="white", mew=2.5, label="new sets, collected afterwards")
-ax.plot([], [], "_", ms=20, mew=3, color=INK, label="plain rerun of the blind prompt")
-ax.legend(loc="upper left")
-save(fig, "length_law.png")
-
-# 8. Rationale versus verdict: flaws caught (reasoning on, hard math)
-arms = [("nothing\n(blind)", 60), ("bare verdict\nINCORRECT", 68), ("verdict +\nwrong pointer", 63), ("verdict +\ntrue pointer", 87)]
-fig, ax = plt.subplots(figsize=FS)
-cols = [GRAY, NAVY, NAVY, ORANGE]
-ax.bar(range(4), [v for _, v in arms], 0.6, color=cols)
-for i, (_, v) in enumerate(arms):
-    ax.text(i, v + 1.5, f"{v}%", ha="center", va="bottom", fontsize=22, color=INK, fontweight="bold")
-ax.set(xticks=range(4), ylabel="hidden flaws caught (%)", ylim=(0, 100))
-ax.set_xticklabels([a for a, _ in arms])
-save(fig, "rationale.png")
-
-# 9. Role statements: following a wrong verdict and harmful flips (reasoning off, held-out items)
-groups = ["follows a wrong\nshown verdict", "abandons a\ncorrect verdict"]
-none_, last, notlast = [46, 36], [25, 14], [34, 22]
-fig, ax = plt.subplots(figsize=FS)
-x = np.arange(2); w = 0.26
-for k, (vals, col, lab) in enumerate([(none_, GRAY, "no role statement"), (last, ORANGE, "“you are the last reviewer”"), (notlast, NAVY, "“another reviewer comes after you”")]):
-    xs = x + (k - 1) * w
-    ax.bar(xs, vals, w * 0.95, color=col, label=lab)
-    for xi, v in zip(xs, vals):
-        ax.text(xi, v + 1.2, f"{v}%", ha="center", va="bottom", fontsize=20, color=INK)
-ax.set(xticks=x, ylabel="% of trials", ylim=(0, 72))
-ax.set_xticklabels(groups)
-ax.legend(loc="upper right")
-save(fig, "rolecue.png")
-
-# 10. Judges: best panel accuracy by size, real vs if errors were independent
-real = SH["best_by_size_real"]; ind = SH["best_by_size_indep"]
+def draw(fn):
+    _cap.clear()
+    fn()
+    fig = _cap["fig"]
+    fig.canvas.draw()                 # run constrained layout once ...
+    fig.set_layout_engine("none")     # ... then freeze it, so later edits cannot move the panels
+    return fig
 
 
-def series(d):
-    if isinstance(d, dict):
-        ks = sorted(d, key=lambda t: int(t)); return [int(k) for k in ks], [d[k]["v"] if isinstance(d[k], dict) else d[k] for k in ks]
-    xs = list(range(1, len(d) + 1)); return xs, [r["v"] if isinstance(r, dict) else (r[1] if isinstance(r, (list, tuple)) else r) for r in d]
+def full(fn, name):
+    fig = draw(fn)
+    fig.savefig(os.path.join(OUT, name), dpi=DPI, bbox_inches="tight", pad_inches=0.03)
+    plt.close(fig)
+    print("wrote", name)
 
 
-try:
-    xr, yr = series(real); xi_, yi = series(ind)
-    keep = [k for k, x_ in enumerate(xr) if x_ >= 1]; xr = [xr[k] for k in keep]; yr = [yr[k] for k in keep]
-    keep = [k for k, x_ in enumerate(xi_) if x_ >= 1]; xi_ = [xi_[k] for k in keep]; yi = [yi[k] for k in keep]
-    fig, ax = plt.subplots(figsize=FS)
-    ax.plot(xi_, 100 * np.array(yi), color=GRAY, ls="--", marker="o", ms=10, label="if errors were independent")
-    ax.plot(xr, 100 * np.array(yr), color=NAVY, marker="o", ms=11, label="real judges")
-    ax.set(xlabel="number of judges on the panel", ylabel="best panel accuracy (%)", xticks=[k for k in xr if k >= 1], xlim=(0.7, 8.3), ylim=(88, 98))
-    ax.legend(loc="lower right")
-    save(fig, "judges.png")
-except Exception as exc:  # report the structure so the plot can be fixed
-    print("judges plot skipped:", exc, type(real), str(real)[:300])
+def panels(fn, keep, name, notitle=False, xlabel=None):
+    """Save only the panels with indices in `keep` (all other panels hidden), cropped tight."""
+    fig = draw(fn)
+    axes = list(fig.axes)
+    sel = [axes[k] for k in keep]
+    for a in axes:
+        a.set_visible(a in sel)
+    for a in sel:
+        if notitle:
+            a.set_title("")
+        if xlabel is not None:  # shared x axis: show the category labels on this panel too
+            a.tick_params(axis="x", labelbottom=True)
+            a.set_xlabel(xlabel)
+    r = fig.canvas.get_renderer()
+    bb = Bbox.union([a.get_tightbbox(r) for a in sel]).transformed(fig.dpi_scale_trans.inverted()).padded(0.04)
+    fig.savefig(os.path.join(OUT, name), dpi=DPI, bbox_inches=bb)
+    plt.close(fig)
+    print("wrote", name)
+
+
+# ---------------------------------------------------------------- report figures, whole
+if not os.path.exists(FR.CACHE):  # F6 needs the learning runs; build them once (a few minutes)
+    FR.build_marl_cache()
+full(FR.f1, "F1_crowdout.png")
+full(FR.f2, "F2_designer.png")
+full(FR.f6, "F6_learning.png")
+full(FR.f9, "F9_judges.png")
+full(FR.f22, "F22_rationale.png")
+
+# ---------------------------------------------------------------- report figures, cut into panels
+F14_X = "item sets, ordered by solution length (the cost of checking); † collected after the length law was fitted"
+panels(FR.f14, [0], "F14a_flips.png", notitle=True, xlabel=F14_X)
+panels(FR.f14, [1], "F14b_tax.png", notitle=True)
+for k, tag in enumerate("abcdef"):
+    panels(FR.f26, [k], f"F26{tag}.png", notitle=True)
+panels(FR.f26, [0, 1, 2], "F26_row1.png")
+panels(FR.f26, [3, 4, 5], "F26_row2.png")
+
+# ---------------------------------------------------------------- slide-only charts, same style
+C, INK, INK2 = FR.C, FR.INK, FR.INK2
+BIG = {"font.size": 17, "axes.titlesize": 17, "axes.labelsize": 17, "xtick.labelsize": 15.5, "ytick.labelsize": 15.5,
+       "legend.fontsize": 15, "lines.linewidth": 2.6, "grid.linewidth": 1.0}
+
+
+def save_big(fig, name):
+    fig.savefig(os.path.join(OUT, name), dpi=DPI, bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+    print("wrote", name)
+
+
+# Role statements (E5): follows a wrong shown verdict, and harmful flips (reasoning off, 80 held-out items)
+E5 = json.load(open(os.path.join(RES, "final_experiments.json")))["E5"]
+none_ = [E5["H12_follow_final_vs_none"]["rate_b"], E5["H14_harmful_final_vs_none"]["rate_b"]]
+last = [E5["H12_follow_final_vs_none"]["rate_a"], E5["H14_harmful_final_vs_none"]["rate_a"]]
+notlast = [E5["H13_follow_next_vs_none"]["rate_a"], E5["harmful_next_vs_none"]["rate_a"]]
+with plt.rc_context(BIG):
+    fig, ax = plt.subplots(figsize=(6.6, 5.2), layout="constrained")
+    x = np.arange(2); bw = 0.26
+    for k, (vals, col, lab) in enumerate([(none_, INK2, "no role statement"), (last, C[1], "“you are the last reviewer”"),
+                                          (notlast, C[0], "“another reviewer comes after you”")]):
+        xs = x + (k - 1) * bw
+        ax.bar(xs, [100 * v for v in vals], bw * 0.9, color=col, label=lab)
+        for xi, v in zip(xs, vals):
+            ax.text(xi, 100 * v + 1.0, f"{100 * v:.0f}%", ha="center", va="bottom", fontsize=15, color=INK2)
+    ax.set_xticks(x); ax.set_xticklabels(["follows a wrong\nshown verdict", "abandons its own\ncorrect verdict"])
+    ax.set(ylabel="% of trials", ylim=(0, 75))
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper right")
+    save_big(fig, "rolecue.png")
+
+# Length law: harmful flips with reasoning off against solution length; new sets hollow
+T = json.load(open(os.path.join(RES, "trap.json")))["cells"]
+cells = sorted({v["cell"] for v in T.values()}, key=lambda c: T[f"{c} · thinking off"]["mean_prompt_tokens"])
+with plt.rc_context(BIG):
+    fig, ax = plt.subplots(figsize=(6.6, 5.2), layout="constrained")
+    for c in cells:
+        v = T[f"{c} · thinking off"]; L = v["mean_prompt_tokens"]; h = 100 * v["harmful"]
+        lo, hi = [100 * t for t in v["harmful_ci"]]
+        ax.plot([L, L], [lo, hi], color=C[1], lw=1.8, alpha=0.7)
+        ax.plot(L, h, "o", ms=12, color=C[1], mfc="white" if v.get("heldout") else C[1], mew=2.2, zorder=3)
+        if v.get("chance_n", 0) >= 10:
+            ax.plot(L, 100 * v["chance"], "_", ms=20, mew=2.6, color=INK, zorder=4)
+    ax.plot([], [], "o", ms=11, color=C[1], label="sets used to fit the law")
+    ax.plot([], [], "o", ms=11, color=C[1], mfc="white", mew=2.2, label="new sets, collected afterwards")
+    ax.plot([], [], "_", ms=18, mew=2.6, color=INK, label="plain rerun of the blind prompt")
+    ax.set(xlabel="solution length (prompt tokens)", ylabel="abandons its own correct verdict (%)", ylim=(0, 80))
+    ax.legend(loc="upper left")
+    save_big(fig, "length_law.png")
